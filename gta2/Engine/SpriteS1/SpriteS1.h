@@ -42,7 +42,7 @@ class SpriteS1{
     int SetS63(void);
     // 0x00482A40
     int SpriteS1SetCollision(void);
-    // 0x0048A8D0
+    // 0x0048A8D0 IDA/BN/port: FirstArrayCarTransforms (+0) -> FirstCarTransforms. RE field-name impl.
     int IsNotEmpty(void);
     // 0x0048E060
     int SpriteS1EmitParticles(void);

@@ -187,11 +187,11 @@ class Ped{
     void SetTargetCarDoorIndex(int a2);
     // 0x004039C0
     int GetFlags1(void);
-    // 0x004039D0
+    // 0x004039D0 IDA/BN/port: BYTE2(PositionZ2) -> ExitAnimState (+0x226). RE field-name impl.
     int GetFlags2(void);
 
     Ped* GetPed();
-    // 0x004039E0
+    // 0x004039E0 IDA/BN/port: BYTE1(PositionZ2) -> DamageState (+0x225). RE field-name impl.
     
     int GetDamageState(void);
     // 0x004039F0
@@ -236,11 +236,11 @@ class Ped{
     int SetExitAnimationState(void);
     // 0x00403B60
     int GetDeadPed(void);
-    // 0x00403B70
+    // 0x00403B70 IDA/BN/port: GameObject2 (+0x168) -> GameObject1. RE field-name impl.
     int GetExitAnimState(void);
-    // 0x00403B80
+    // 0x00403B80 IDA/BN/port: field_10B (+0x16C) -> CurrentCar2. RE field-name impl.
     int IsInsideVehicle(void);
-    // 0x00403B90
+    // 0x00403B90 IDA/BN/port: (PositionX1 >> 2) & 1 -> Flags (+0x21C). RE field-name impl.
     int GetStance(void);
     // 0x00416B50
     int GetPositionZ(void);
@@ -302,7 +302,7 @@ class Ped{
     char Get_433B40(void);
     // 0x00433B50
     int DisableGameObject(void);
-    // 0x00433B70
+    // 0x00433B70 IDA/BN/port: HIWORD(PositionY) -> Health (+0x216). RE field-name impl.
     int GetHealthPlayer(void);
     // 0x00433B80
     int SetParam(void);
@@ -324,7 +324,7 @@ class Ped{
     bool  GetOccupationIsElvis(void);
     // 0x00433CB0
     int GetPedFromSprite(void);
-    // 0x00433DA0
+    // 0x00433DA0 IDA/BN: Flags bit 0x2000000 && GameObject1 (IDA names stale).
     int IsInAction(void);
     // 0x00433DC0
     int GetPoliceStar(void);
@@ -626,6 +626,8 @@ class Ped{
     void SetCarSpeed();
     // 0x00434140: Ped::IsInCarSeat
     void IsInCarSeat();
+    // 0x00433CA0 IDA/BN Ped::Ped_IsInCar: (PositionX1 >> 11) & 1. RE field-name impl.
+    unsigned char Ped_IsInCar();
     // 0x004341B0: Ped::GetCarDoorPed
     void GetCarDoorPed();
     // 0x004343B0: Ped::GetCarIndex

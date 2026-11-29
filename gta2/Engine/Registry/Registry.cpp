@@ -1,479 +1,250 @@
 #include <windows.h>
+#include <stdio.h>
+#include <string.h>
 #include "Registry.h"
+#include "RegistryIni.h"
 #include "../Debug/DebugLogFile.h"
 
 Registry *gRegistry;
 
-bool Registry::GetPlayReplay(LPCSTR lpValueName){
-	
-  HKEY hKey; // [esp-8h] [ebp-18h] BYREF
-  BYTE Data[4]; // [esp+0h] [ebp-10h] BYREF
-  DWORD cbData=4; // [esp+8h] [ebp-8h]
+// All values below use the same rule:
+//   existing registry value -> use registry,
+//   missing value/branch    -> use <exe dir>\gta2.ini.
+// No registry key is ever created by these wrappers.
 
-	if (this->GetDebugMode(&hKey)){
-     
-		RegQueryValueExA(hKey, lpValueName, 0, 0, Data, &cbData);
-		return Data[0] != 0 ? true : false;
-		}
-	if ( RegCloseKey(hKey) )
-		 DebugLog(0x2Au, "registry.cpp", 424);
-	return false;
+bool Registry::GetPlayReplay(LPCSTR lpValueName)
+{
+    BYTE data = 0;
+    if (!RegistryIni::ReadDword(HKEY_CURRENT_USER, RegistryIni::kRegDebug, lpValueName, &data, 1))
+        return false;
+    return data != 0;
 }
 
-bool Registry::GetDebugMode(PHKEY phkResult){
+bool Registry::GetDebugMode(PHKEY phkResult)
+{
+    if (phkResult)
+        *phkResult = NULL;
 
-	HKEY v3; // ���������� �����
-	DWORD dwDisposition;
-	char DEBUG_KEY[] = "SOFTWARE\\DMA Design Ltd\\GTA2\\Debug";
-// ��������� ����
-LONG result = RegOpenKeyExA(
-	HKEY_CURRENT_USER,
-	DEBUG_KEY,
-	0,
-	KEY_ALL_ACCESS, // ��� ���������� ����� �������
-	&v3 // ��������� ��������� �� ����������
-);
+    HKEY hKey = NULL;
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, RegistryIni::kRegDebug, 0, KEY_READ, &hKey) != ERROR_SUCCESS)
+        return false;
 
-if (result == ERROR_SUCCESS) {
-	// ��� �������, �������� � �������� ��������
-	if (phkResult) {
-		*phkResult = v3;
-	}
-	return true;
-}
-
-// �� ������� �������, ������� ����
-result = RegCreateKeyExA(
-	HKEY_CURRENT_USER,
-	DEBUG_KEY,
-	0,
-	NULL, // class
-	REG_OPTION_NON_VOLATILE,
-	KEY_ALL_ACCESS,
-	NULL, // security attributes
-	&v3,   // ������������ ����������
-	&dwDisposition
-);
-
-if (result == ERROR_SUCCESS) {
-	// ������� �������, ���������� ����� ��������
-	if (phkResult) {
-		*phkResult = v3;
-	}
-	else {
-		RegCloseKey(v3); // �������, ���� �� �����
-	}
-	return true;
-}
-
-return false;
-
-
-}
-
-LSTATUS Registry::SetDebugByteValue(LPCSTR lpValueName, BYTE value){
-
-	HKEY hKey = NULL;
-	DWORD type = REG_SZ;
-    
-    // 1. �������� ���� ������� ��� �������
-    this->GetDebugMode(&hKey);
-    RegSetValueExA(hKey, lpValueName, 0, 4, &value,4 );
-    return RegCloseKey(hKey);
-
-
-}
-
-
-
-bool Registry::GetParamDebug(LPCSTR lpValueName){
-    HKEY hKey; // [esp-8h] [ebp-18h] BYREF
-    BYTE Data[4]; // [esp+0h] [ebp-10h] BYREF
-    DWORD cbData = 4; // [esp+8h] [ebp-8h]
-
-    if (this->GetDebugMode(&hKey)) {
-
-          RegQueryValueExA(hKey, lpValueName, 0, 0, Data, &cbData);
-		  return Data[0] != 0 ? true : false;
-    }
-    if (RegCloseKey(hKey))
-        DebugLog(0x2Au, "registry.cpp", 424);
-    return false;
-}
-
-
-BYTE  Registry::GetReplayNum(LPCSTR lpValueName) {
-    HKEY hKey;
-    BYTE Data[4];
-	DWORD cbData=4;
-    if (this->GetDebugMode(&hKey)){
-		if (RegQueryValueExA(hKey, lpValueName, 0, 0, Data, &cbData)){
-			Data[0] = 0;
-			if (RegSetValueExA(hKey, lpValueName, 0, 4, Data, 4)){
-				DebugLog(0x2E, "registry.cpp", 1040);
-			}
-		}
+    if (phkResult)
+        *phkResult = hKey;
+    else
         RegCloseKey(hKey);
-       return Data[0];
-    }
-    return 0;
+    return true;
 }
 
-
-
-bool Registry::SetShowPlayerName(LPCSTR lpValueName, BYTE value) {
-    
-    HKEY hKey;
-    BYTE data[4];
-    DWORD cdData = 4;
-    this->GetNetworkKey(&hKey);
-
-       
-    if (RegQueryValueExA(hKey, lpValueName, 0, 0, data, &cdData)) {
-        if (RegSetValueExA(hKey, lpValueName, 0, 4,&value , cdData)) {
-            DebugLog(0x2E, "registry.cpp", 1051);
-        }
-    }
-    if (RegCloseKey(hKey))
-          DebugLog(0x2Au, "registry.cpp", 1058);
-	return data[0] == 1 ? true : false;
-}
-
-bool Registry::GetNetworkKey(PHKEY phkResult) {
-
-	if (!phkResult) return false;
-	
-	const char* NETWORK_KEY="SOFTWARE\\DMA Design Ltd\\GTA2\\Network";
-	
-	
-    if (!RegOpenKeyExA(HKEY_CURRENT_USER, NETWORK_KEY, 0, 983103, phkResult))
-        return true;
-    if (RegCreateKeyExA(HKEY_CURRENT_USER,
-        NETWORK_KEY, 0, NULL, 0,
-        983103, 0, phkResult, (LPDWORD)&phkResult))
+BYTE Registry::GetReplayNum(LPCSTR lpValueName)
+{
+    BYTE data = 0;
+    if (!RegistryIni::ReadDword(HKEY_CURRENT_USER, RegistryIni::kRegDebug, lpValueName, &data, 1))
     {
-        DebugLog(0x2Bu, "registry.cpp", 232); 
-		return false;
+        data = 0;
+        RegistryIni::WriteDword(HKEY_CURRENT_USER, RegistryIni::kRegDebug, lpValueName, data);
     }
-   
-
+    return data;
 }
 
-LSTATUS Registry::ReadKeyMap(LPCSTR lpValueName, LPBYTE lpData, DWORD dataSize){
-	
-	HKEY hKey = NULL;
-	LSTATUS result = ERROR_SUCCESS;
-	
-	if (this->GetDebugMode(&hKey)){
-		result = RegQueryValueExA(hKey,lpValueName,NULL,0, lpData, &dataSize);
-	}
-	if (hKey) {
-		LSTATUS closeResult = RegCloseKey(hKey);
-		if (closeResult)
-		{
-			DebugLog(0x2Au, "registry.cpp", 531);
-		}
-	}
-	return result;
-	
+LSTATUS Registry::SetDebugByteValue(LPCSTR lpValueName, BYTE value)
+{
+    return RegistryIni::WriteDword(HKEY_CURRENT_USER, RegistryIni::kRegDebug, lpValueName, value)
+        ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
 }
 
-
-
-bool Registry::OpenOrCreateSoundKey(PHKEY phkResult){
-	
-	if (!phkResult) return false;
-	
-	const char* SOUND_KEY="SOFTWARE\\DMA Design Ltd\\GTA2\\Sound";
-	if (!RegOpenKeyExA(HKEY_CURRENT_USER, SOUND_KEY, 0, 983103, phkResult))
-		return true;
-	if (RegCreateKeyExA(HKEY_CURRENT_USER,SOUND_KEY, 0, NULL, 0,
-		983103,0,phkResult,(LPDWORD)&phkResult))
-	{
-		DebugLog(0x2Bu, "registry.cpp", 232);
-		return false;
-	}
-	
+bool Registry::GetParamDebug(LPCSTR lpValueName)
+{
+    BYTE data = 0;
+    if (!RegistryIni::ReadDword(HKEY_CURRENT_USER, RegistryIni::kRegDebug, lpValueName, &data, 1))
+        return false;
+    return data != 0;
 }
 
-
-
-char Registry::ConfigureSoundSetting(LPCSTR lpValueName, BYTE value){
-	
-	HKEY hKey;
-	BYTE data[4];
-	DWORD cdData[4];
-	if (!this->OpenOrCreateSoundKey(&hKey)) return 0;
-	
-	if (RegQueryValueExA(hKey,lpValueName,0,0,data,cdData))
-		if (RegSetValueExA(hKey,lpValueName,0,4,&value,4)){
-			DebugLog(0x2Eu, "registry.cpp", 138);
-		}
-		else {data[0]=value;}
-	if (RegCloseKey(hKey))
-		DebugLog(0x2Au, "registry.cpp", 146);
-	return data[0];
-	
+bool Registry::SetShowPlayerName(LPCSTR lpValueName, BYTE value)
+{
+    BYTE data = value;
+    if (!RegistryIni::ReadDword(HKEY_CURRENT_USER, RegistryIni::kRegNetwork, lpValueName, &data, 1))
+    {
+        data = value;
+        RegistryIni::WriteDword(HKEY_CURRENT_USER, RegistryIni::kRegNetwork, lpValueName, data);
+    }
+    return data != 0;
 }
 
-bool Registry::OpenOrCreateScreenKey(PHKEY phkResult) {
-	if (!phkResult) return false;
-
-	const char* SCREEN_KEY = "SOFTWARE\\DMA Design Ltd\\GTA2\\Screen";
-
-	if (!RegOpenKeyExA(HKEY_CURRENT_USER, SCREEN_KEY, 0, 983103, phkResult))
-		return true;
-	if (RegCreateKeyExA(HKEY_CURRENT_USER, SCREEN_KEY, 0, NULL, 0,
-		983103, 0, phkResult, (LPDWORD)&phkResult))
-	{
-		DebugLog(0x2Bu, "registry.cpp", 331);
-		return false;
-	}
-
-}
-BYTE* Registry::ConfigVideo(LPCSTR lpValueName, BYTE value) {
-
-	HKEY hKey;
-	BYTE Data[20];
-	DWORD cdData[4];
-	DWORD type = REG_SZ;
-
-
-	this->OpenOrCreateScreenKey(&hKey);
-
-	if (!RegQueryValueExA(hKey, lpValueName, 0, 0, Data, NULL))
-		if (RegSetValueExA(hKey, lpValueName, 0, type, &value, 4))
-			DebugLog(0x2Eu, "registry.cpp", 709);
-	if (RegCloseKey(hKey))
-		DebugLog(0x2Au, "registry.cpp", 716);
-	return Data;
-
+bool Registry::GetNetworkKey(PHKEY phkResult)
+{
+    if (!phkResult)
+        return false;
+    *phkResult = NULL;
+    return RegOpenKeyExA(HKEY_CURRENT_USER, RegistryIni::kRegNetwork, 0, KEY_READ, phkResult) == ERROR_SUCCESS;
 }
 
-
-BYTE Registry::ConfigureSetScreen(LPCSTR lpValueName, BYTE value) {
-	HKEY hKey;
-	BYTE Data[4];
-	DWORD cdData[4];
-	DWORD type = REG_DWORD;
-
-
-	this->OpenOrCreateScreenKey(&hKey);
-
-	if (RegQueryValueExA(hKey, lpValueName, 0, 0, Data, cdData))
-		if (RegSetValueExA(hKey, lpValueName, 0, type, &value, 4)) {
-			DebugLog(0x2Eu, "registry.cpp", 709);
-			Data[0] = value;
-		}
-			
-	if (RegCloseKey(hKey))
-		DebugLog(0x2Au, "registry.cpp", 716);
-	return Data[0];
+LSTATUS Registry::ReadKeyMap(LPCSTR lpValueName, LPBYTE lpData, DWORD dataSize)
+{
+    if (!RegistryIni::ReadString(HKEY_CURRENT_USER, RegistryIni::kRegDebug, lpValueName, lpData, dataSize))
+        return ERROR_FILE_NOT_FOUND;
+    return ERROR_SUCCESS;
 }
 
-
-
-LSTATUS Registry::SetVideoName(LPCSTR lpValueName, LPBYTE lpData, DWORD dataSize){
-	HKEY hKey;
-	
-	
-	this->OpenOrCreateScreenKey(&hKey);
-	if (RegQueryValueExA(hKey, lpValueName, 0, 0, lpData, &dataSize))
-		if (RegSetValueExA(hKey, lpValueName, 0, 1, lpData, strlen((const char*)lpData) + 1))
-			DebugLog(0x2Eu, "registry.cpp", 781);
-	LSTATUS result = RegCloseKey(hKey);
-	if (result)
-		DebugLog(0x2Au, "registry.cpp", 787);
-	return result;
-	
-
-	
+bool Registry::OpenOrCreateSoundKey(PHKEY phkResult)
+{
+    if (!phkResult)
+        return false;
+    *phkResult = NULL;
+    return RegOpenKeyExA(HKEY_CURRENT_USER, RegistryIni::kRegSound, 0, KEY_READ, phkResult) == ERROR_SUCCESS;
 }
 
-
-
-
-
-BYTE Registry::GetSound3DConfigure(LPCSTR lpValueName) {
-	HKEY hKey;
-	BYTE Data[4];
-	BYTE v2;
-	if (this->OpenOrCreateSoundKey(&hKey))
-	{
-		DWORD cdData = 4;
-		v2=RegQueryValueExA(hKey, lpValueName, 0, 0, Data, &cdData)==0;
-
-	}
-	if (RegCloseKey(hKey))
-		DebugLog(0x2Au, "registry.cpp", 109);
-	return v2;
-
+char Registry::ConfigureSoundSetting(LPCSTR lpValueName, BYTE value)
+{
+    BYTE data = value;
+    if (!RegistryIni::ReadDword(HKEY_CURRENT_USER, RegistryIni::kRegSound, lpValueName, &data, 1))
+    {
+        data = value;
+        RegistryIni::WriteDword(HKEY_CURRENT_USER, RegistryIni::kRegSound, lpValueName, data);
+    }
+    return static_cast<char>(data);
 }
 
-
-LSTATUS Registry::SetSound3DConfigure(LPCSTR lpValueName, BYTE value) {
-	HKEY hKey;
-	BYTE DATA[4] = {0};
-
-	if (this->OpenOrCreateSoundKey(&hKey)) {
-		if (value) {
-			RegSetValueExA(hKey, lpValueName, 0, 4, DATA, 4);
-			return RegCloseKey(hKey);
-		}
-		RegDeleteValueA(hKey, lpValueName);
-	}
-	return RegCloseKey(hKey);
-
-
-
+bool Registry::OpenOrCreateScreenKey(PHKEY phkResult)
+{
+    if (!phkResult)
+        return false;
+    *phkResult = NULL;
+    return RegOpenKeyExA(HKEY_CURRENT_USER, RegistryIni::kRegScreen, 0, KEY_READ, phkResult) == ERROR_SUCCESS;
 }
 
-LSTATUS Registry::SetConfigureWindowSize(LPCSTR lpValueName, BYTE Data) {
-	HKEY hKey;
-	this->OpenOrCreateScreenKey(&hKey);
-	if (RegSetValueExA(hKey, lpValueName, 0, 4, &Data, 4)) {
-		DebugLog(0x2Eu, "registry.cpp", 743);
-	}
-	LSTATUS resul = RegCloseKey(hKey);
-	if (resul) {
-		DebugLog(0x2Au, "registry.cpp", 745);
-	}
-	return resul;
+BYTE* Registry::ConfigVideo(LPCSTR lpValueName, BYTE value)
+{
+    static char data[64];
+    data[0] = 0;
+    if (!RegistryIni::ReadString(HKEY_CURRENT_USER, RegistryIni::kRegScreen, lpValueName, reinterpret_cast<BYTE*>(data), sizeof(data)))
+    {
+        sprintf_s(data, sizeof(data), "%lu", static_cast<unsigned long>(value));
+        RegistryIni::WriteString(HKEY_CURRENT_USER, RegistryIni::kRegScreen, lpValueName, reinterpret_cast<BYTE*>(data), sizeof(data));
+    }
+    return reinterpret_cast<BYTE*>(data);
 }
 
-bool Registry::OpenOrCreateTextKey(PHKEY phkResult) {
-	if (!phkResult) return false;
-
-	const char* TEXT_KEY = "SOFTWARE\\DMA Design Ltd\\GTA2\\Option";
-
-	if (!RegOpenKeyExA(HKEY_CURRENT_USER, TEXT_KEY, 0, 983103, phkResult))
-		return true;
-	if (RegCreateKeyExA(HKEY_CURRENT_USER, TEXT_KEY, 0, NULL, 0,
-		983103, 0, phkResult, (LPDWORD)&phkResult))
-	{
-		DebugLog(0x2Bu, "registry.cpp", 265);
-		return false;
-	}
-}
-int Registry::SetTextConfig(LPCSTR lpValueName, BYTE value) {
-	HKEY hKey;
-	BYTE Data[4] = { 0 };
-	DWORD cdData = 4;
-
-	this->OpenOrCreateTextKey(&hKey);
-	if (RegQueryValueExA(hKey, lpValueName, 0, 0, Data, &cdData)) {
-		if (RegSetValueExA(hKey, lpValueName, 0, 4, &value, 4)) {
-			DebugLog(0x2Eu, "registry.cpp", 622);
-
-		}
-		Data[0] = value;
-	}
-	if (RegCloseKey(hKey)) {
-		DebugLog(0x2Au, "registry.cpp", 629);
-	}
-	return Data[0];
+BYTE Registry::ConfigureSetScreen(LPCSTR lpValueName, BYTE value)
+{
+    BYTE data = value;
+    if (!RegistryIni::ReadDword(HKEY_CURRENT_USER, RegistryIni::kRegScreen, lpValueName, &data, 1))
+    {
+        data = value;
+        RegistryIni::WriteDword(HKEY_CURRENT_USER, RegistryIni::kRegScreen, lpValueName, data);
+    }
+    return data;
 }
 
-
-
-
-bool Registry::OpenOrCreateLanguageKey(PHKEY phkResult) {
-	if (!phkResult) return false;
-
-	const char* TEXT_KEY = "SOFTWARE\\DMA Design Ltd\\GTA2\\Option";
-
-	if (!RegOpenKeyExA(HKEY_CURRENT_USER, TEXT_KEY, 0, 983103, phkResult))
-		return true;
-	if (RegCreateKeyExA(HKEY_CURRENT_USER, TEXT_KEY, 0, NULL, 0,
-		983103, 0, phkResult, (LPDWORD)&phkResult))
-		return false;
-	
-}
-LSTATUS  Registry::SetLanguage(LPCSTR lpValueName, BYTE Data) {
-	HKEY hKey;
-	BYTE Data1[4];
-	DWORD cdData = 4;
-
-/*	this->OpenOrCreateLanguageKey(&hKey);
-	if (RegQueryValueExA(hKey, lpValueName, 0, 0, Data, &cdData)) {
-		if (RegSetValueExA(hKey, lpValueName, 0, 4, &value, 4)) {
-			DebugLog(0x2Eu, "registry.cpp", 622);
-
-		}
-		Data[0] = value;
-	}
-	if (RegCloseKey(hKey)) {
-		DebugLog(0x2Au, "registry.cpp", 629);
-	}
-	return Data[0];*/
-	return 0;
-}
-LSTATUS Registry::GetLanguage(LPCSTR lpValueName, char* Data,int size) {
-	HKEY hKey;
-	BYTE Data1[4] = { 0 };
-	DWORD cdData = 4;
-
-	this->OpenOrCreateLanguageKey(&hKey);
-	//if (RegQueryValueExA(hKey, lpValueName, 0, 0, Data, &cdData)) {
-		//if (RegSetValueExA(hKey, lpValueName, 0, 4, &value, 4)) {
-			//DebugLog(0x2Eu, "registry.cpp", 622);
-
-//		}
-	//	Data[0] = value;
-	//}
-//	if (RegCloseKey(hKey)) {
-	//	DebugLog(0x2Au, "registry.cpp", 629);
-	//}
-	//return Data[0];
-	return 0;
+LSTATUS Registry::SetVideoName(LPCSTR lpValueName, LPBYTE lpData, DWORD dataSize)
+{
+    if (!RegistryIni::ReadString(HKEY_CURRENT_USER, RegistryIni::kRegScreen, lpValueName, lpData, dataSize))
+    {
+        RegistryIni::WriteString(HKEY_CURRENT_USER, RegistryIni::kRegScreen, lpValueName, lpData, dataSize);
+    }
+    return ERROR_SUCCESS;
 }
 
-
-bool Registry::OpenOrCreatePlayerName(PHKEY phkResult) {
-	if (!phkResult) return false;
-
-	const char* TEXT_KEY = "SOFTWARE\\DMA Design Ltd\\GTA2\\Player";
-
-	if (!RegOpenKeyExA(HKEY_CURRENT_USER, TEXT_KEY, 0, 983103, phkResult))
-		return true;
-	if (RegCreateKeyExA(HKEY_CURRENT_USER, TEXT_KEY, 0, NULL, 0,
-		983103, 0, phkResult, (LPDWORD)&phkResult))
-		return false;
+// 0x004B59C0 IDA/BN Registry::SetString: RegSetValueExA(REG_SZ, strlen+1)==0.
+bool Registry::SetString(HKEY hKey, LPCSTR lpValueName, BYTE* lpData)
+{
+    return RegSetValueExA(hKey, lpValueName, 0, 1u, lpData, (DWORD)(strlen((const char*)lpData) + 1)) == 0;
 }
 
-LSTATUS Registry::SetPlayerName(LPCSTR lpValueName, BYTE Data) {
-	HKEY hKey;
-	BYTE Data1[4] = { 0 };
-	DWORD cdData = 4;
-	LSTATUS resul;
-
-	if ((this->OpenOrCreatePlayerName(&hKey)) && (
-		RegSetValueExA(hKey, 0, 0, 0, Data1, cdData))){
-	}
-	 return RegCloseKey(hKey);
-	 
-
-	
-
-	return 0;
+// 0x004B5A00 IDA/BN Registry::SetDword: RegSetValueExA(REG_DWORD,4)==0.
+bool Registry::SetDword(HKEY hKey, LPCSTR lpValueName, BYTE Data)
+{
+    return RegSetValueExA(hKey, lpValueName, 0, 4u, &Data, 4u) == 0;
 }
-LSTATUS Registry::GetPlayerName(LPCSTR lpValueName, char* Data, int size) {
-	HKEY hKey;
-	BYTE Data1[4] = { 0 };
-	DWORD cdData = 4;
 
-	this->OpenOrCreatePlayerName(&hKey);
-	RegSetValueExA(hKey, 0, 0, 0, Data1, cdData);
-	//if (RegQueryValueExA(hKey, lpValueName, 0, 0, Data, &cdData)) {
-		//if (RegSetValueExA(hKey, lpValueName, 0, 4, &value, 4)) {
-			//DebugLog(0x2Eu, "registry.cpp", 622);
+BYTE Registry::GetSound3DConfigure(LPCSTR lpValueName)
+{
+    // Original returns whether the value exists, not the stored byte.
+    BYTE data = 0;
+    return RegistryIni::ReadDword(HKEY_CURRENT_USER, RegistryIni::kRegSound, lpValueName, &data, 1) ? 1 : 0;
+}
 
-//		}
-	//	Data[0] = value;
-	//}
-//	if (RegCloseKey(hKey)) {
-	//	DebugLog(0x2Au, "registry.cpp", 629);
-	//}
-	//return Data[0];
-	return 0;
+LSTATUS Registry::SetSound3DConfigure(LPCSTR lpValueName, BYTE value)
+{
+    bool ok = value
+        ? RegistryIni::WriteDword(HKEY_CURRENT_USER, RegistryIni::kRegSound, lpValueName, 0)
+        : RegistryIni::DeleteValue(HKEY_CURRENT_USER, RegistryIni::kRegSound, lpValueName);
+    return ok ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
+}
+
+LSTATUS Registry::SetConfigureWindowSize(LPCSTR lpValueName, BYTE Data)
+{
+    return RegistryIni::WriteDword(HKEY_CURRENT_USER, RegistryIni::kRegScreen, lpValueName, Data)
+        ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
+}
+
+bool Registry::OpenOrCreateTextKey(PHKEY phkResult)
+{
+    if (!phkResult)
+        return false;
+    *phkResult = NULL;
+    return RegOpenKeyExA(HKEY_CURRENT_USER, RegistryIni::kRegOption, 0, KEY_READ, phkResult) == ERROR_SUCCESS;
+}
+
+int Registry::SetTextConfig(LPCSTR lpValueName, BYTE value)
+{
+    BYTE data = value;
+    if (!RegistryIni::ReadDword(HKEY_CURRENT_USER, RegistryIni::kRegOption, lpValueName, &data, 1))
+    {
+        data = value;
+        RegistryIni::WriteDword(HKEY_CURRENT_USER, RegistryIni::kRegOption, lpValueName, data);
+    }
+    return data;
+}
+
+bool Registry::OpenOrCreateLanguageKey(PHKEY phkResult)
+{
+    return OpenOrCreateTextKey(phkResult);
+}
+
+LSTATUS Registry::SetLanguage(LPCSTR lpValueName, BYTE Data)
+{
+    char text[2];
+    text[0] = static_cast<char>(Data);
+    text[1] = 0;
+    return RegistryIni::WriteString(HKEY_CURRENT_USER, RegistryIni::kRegOption, lpValueName, reinterpret_cast<BYTE*>(text), 2)
+        ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
+}
+
+LSTATUS Registry::GetLanguage(LPCSTR lpValueName, char* Data, int size)
+{
+    if (!Data || size <= 0)
+        return ERROR_INVALID_PARAMETER;
+    Data[0] = 0;
+    if (!RegistryIni::ReadString(HKEY_CURRENT_USER, RegistryIni::kRegOption, lpValueName, reinterpret_cast<BYTE*>(Data), static_cast<DWORD>(size)))
+        return ERROR_FILE_NOT_FOUND;
+    return ERROR_SUCCESS;
+}
+
+bool Registry::OpenOrCreatePlayerName(PHKEY phkResult)
+{
+    if (!phkResult)
+        return false;
+    *phkResult = NULL;
+    return RegOpenKeyExA(HKEY_CURRENT_USER, RegistryIni::kRegPlayer, 0, KEY_READ, phkResult) == ERROR_SUCCESS;
+}
+
+LSTATUS Registry::SetPlayerName(LPCSTR lpValueName, BYTE Data)
+{
+    char text[2];
+    text[0] = static_cast<char>(Data);
+    text[1] = 0;
+    return RegistryIni::WriteString(HKEY_CURRENT_USER, RegistryIni::kRegPlayer, lpValueName, reinterpret_cast<BYTE*>(text), 2)
+        ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
+}
+
+LSTATUS Registry::GetPlayerName(LPCSTR lpValueName, char* Data, int size)
+{
+    if (!Data || size <= 0)
+        return ERROR_INVALID_PARAMETER;
+    Data[0] = 0;
+    if (!RegistryIni::ReadString(HKEY_CURRENT_USER, RegistryIni::kRegPlayer, lpValueName, reinterpret_cast<BYTE*>(Data), static_cast<DWORD>(size)))
+        return ERROR_FILE_NOT_FOUND;
+    return ERROR_SUCCESS;
 }

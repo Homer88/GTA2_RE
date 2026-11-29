@@ -373,6 +373,11 @@ bool Car::isAPC()
     return this->CarType == APC;
 }
 
+// 0x004217C0 IDA/BN Car::IsAPC: CarType == APC. RE field-name alias.
+bool Car::IsAPC() {
+    return this->CarType == APC;
+}
+
 bool  Car::isTaxi()
 {
     int  _CarType; // eax

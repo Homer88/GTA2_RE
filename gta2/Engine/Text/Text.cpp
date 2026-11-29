@@ -74,7 +74,7 @@ void Text::LoadGCI() {
 
 }
 void* Text::Bsearch(const void* pKey) {
-    wchar_t ** resultat=(wchar_t**)bsearch(pKey, (const char*)this->Base, this->NumberOfElements, 12, compare_strings);
+    wchar_t ** resultat=(wchar_t**)bsearch(pKey, (const char*)this->Base, this->Num, 12, compare_strings);
     if (resultat) {
         return resultat;
     }
@@ -82,7 +82,7 @@ void* Text::Bsearch(const void* pKey) {
 }
 void Text::Clear() {
     this->Base = 0;
-    this->NumberOfElements = 0;
+    this->Num = 0;
 }
 
 Text::Text() {
@@ -173,6 +173,11 @@ wchar_t Text::ConvertToUpper(wchar_t str) {
 
 // 0x00452E60 IDA/BN Text::GetLanguageJapan: return Language == 'j'. RE field-name impl.
 bool  Text::LanguageJapan() {
+    return this->Language == 'j';
+}
+
+// 0x00452E60 IDA/BN Text::GetLanguageJapan: return Language == 'j'. RE field-name alias.
+bool Text::GetLanguageJapan() {
     return this->Language == 'j';
 }
 

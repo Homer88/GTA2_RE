@@ -24,6 +24,11 @@ int  Random::Restart() {
 
     return this->SetSeed(1);
 }
+
+// 0x00472640 IDA/BN Random::Reset: return SetSeed(1).
+int Random::Reset() {
+    return SetSeed(1);
+}
 int  Random::SetSeed(int seed) {
     gSeed = seed;
     return seed;

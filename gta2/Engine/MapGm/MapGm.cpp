@@ -18,8 +18,8 @@ MapGm::MapGm()
 {
 	gmpFile[0] = 0;
 	styFile[0] = 0;
-	sctiptFile[0] = 0;
-	saveFile[0] = 0;
+	ScriptFile[0] = 0;
+	SaveFile[0] = 0;
 	playerArena = 0;
 	BonusStage = 0;
 	Gang = 0;
@@ -45,10 +45,15 @@ char* MapGm::SetStyleName(char* Source){
 	return strncpy(this->styFile, Source, 0xFFu);
 }
 char* MapGm::SetScripName(char* Source){
-	return strncpy(this->sctiptFile, Source, 0xFFu);
+	return strncpy(this->ScriptFile, Source, 0xFFu);
+}
+
+// 0x0045E450 IDA/BN MapGm::SetScriptName: strncpy(ScriptFile,Source,255). RE field-name alias.
+char* MapGm::SetScriptName(char* Source) {
+	return strncpy(this->ScriptFile, Source, 255u);
 }
 char* MapGm::SetSaveFile(char* Source){
-	return strncpy(this->saveFile, Source, 0xFFu);
+	return strncpy(this->SaveFile, Source, 0xFFu);
 }
 
 void MapGm::SetPlayerArena(char value){
@@ -74,10 +79,10 @@ char* MapGm::GetStyleFile(){
 	return this->styFile;
 }
 char* MapGm::GetScriptName(){
-	return this->sctiptFile;
+	return this->ScriptFile;
 }
 char* MapGm::GetSaveFile(){
-	return this->saveFile;
+	return this->SaveFile;
 }
 
 unsigned char MapGm::GetPlayerArena(){
@@ -129,12 +134,22 @@ char MapGm::GetIndex(){
 	return (char)this->Index;
 }
 
+// 0x0045E760 IDA/BN MapGm::Get_45E760: return Index. RE field-name alias.
+char MapGm::Get_45E760(){
+	return (char)this->Index;
+}
+
 void  MapGm::AddScore(unsigned char index, int value){
 	this->PlayerArena[index] += value;
 }
 
 int MapGm::GetPlayerArena(unsigned char id){
 	return this->PlayerArena[id];
+}
+
+// 0x0045E7F0 IDA/BN MapGm::GetPlayerArena_0045E7F0: return PlayerArena[PlayerID]. RE field-name alias.
+int MapGm::GetPlayerArena_0045E7F0(unsigned char PlayerID){
+	return this->PlayerArena[PlayerID];
 }
 
 

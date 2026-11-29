@@ -11,6 +11,11 @@ class Particle1{
     // 0x0048C8F0
     int ReleaseSprite(void);
 
+    // 0x0048A1D0 IDA/BN Particle1::UpdateNoOpA: return 0.
+    char UpdateNoOpA();
+    // 0x0048A1E0 IDA/BN Particle1::UpdateNoOpB: return 0.
+    char UpdateNoOpB();
+
 
 // ==== импорт имён из gm ====
     // 3 функций

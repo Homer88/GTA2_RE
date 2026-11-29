@@ -45,7 +45,7 @@ class Style{
     public:
         // 
        unsigned int ArrayStyle[1024];
-       unsigned short PallitrePal;
+       unsigned short PalitrePal;
        Car* ColorCar;
        int Tiles;
        byte ColourDepth;
@@ -68,10 +68,14 @@ class Style{
     void SetXY(int arg0,int arg1);  // RE stub; IDA 0x432860 is Point2D::SetXY, not Style
     // 0x00462FB0 undefined4 __thiscall
     bool IsMapTileSpecial(unsigned short a2); // IDA 0x462FB0
+    // 0x00462FB0 IDA/BN Style::IsSlotAttrFour: arr1024[a2] == 4. RE field-name alias.
+    bool IsSlotAttrFour(unsigned short a2);
     bool IsPathStateFive(unsigned short a2); // IDA 0x491F80
     bool is_tile_road_special(unsigned short a2); // IDA 0x42A810
     // 0x00462FD0
     int StyleGetSlotAttr(unsigned short index); // IDA 0x462FD0
+    // 0x00462FD0 IDA/BN Style::GetSlotAttr: alias of StyleGetSlotAttr.
+    int GetSlotAttr(unsigned short index);
     // 0x00463020 byte __thiscall
     bool IsPointInRect(unsigned char a2, unsigned char a3); // IDA 0x463020 (layout-dependent, guarded)
     bool IsTileBlockedPlayer(unsigned short a2); // IDA 0x49E540
@@ -83,6 +87,8 @@ class Style{
     int StyleGetSpriteCount(void);
     // 0x004BF1F0
     int getCarModelById(unsigned char carType); // IDA 0x4BF1F0
+    // 0x004BF1F0 IDA/BN Style::GetCarModelById: returns pCar_5C->Car[CarType]. RE name alias.
+    int GetCarModelById(unsigned char carType);
     // 0x004BF210
     int GetCarModel(unsigned char a2); // IDA 0x4BF210
     // 0x004BF2A0

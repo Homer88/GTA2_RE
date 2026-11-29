@@ -15,7 +15,7 @@ add_library(D3DDLL STATIC ${D3DDLL_SOURCE} ${D3DDLL_HEADERS})
 target_include_directories(D3DDLL PRIVATE ${CMAKE_SOURCE_DIR})
 #dll
 add_library(D3DDLL_SHARED SHARED ${D3DDLL_SOURCE} ${D3DDLL_HEADERS})
-set_target_properties(D3DDLL_SHARED PROPERTIES OUTPUT_NAME "D3DDLL")
+set_target_properties(D3DDLL_SHARED PROPERTIES OUTPUT_NAME "D3DDLL" ARCHIVE_OUTPUT_NAME "D3DDLL_dll")
 # gta2.exe resolves the gbh_* back-end via GetProcAddress, so they must be
 # exported under their plain C names (see ..\..\games\GTA2 _old\3dfx.dll).
 set_target_properties(D3DDLL_SHARED PROPERTIES LINK_FLAGS "/DEF:${CMAKE_CURRENT_SOURCE_DIR}/Exports.def")

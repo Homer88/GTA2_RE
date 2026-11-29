@@ -11,6 +11,8 @@ class Random{
     // 0x00472E90
     int PauseGame(void);
     int Restart();
+    // 0x00472640 IDA/BN Random::Reset: return SetSeed(1).
+    int Reset();
     int SetSeed(int seed);
 
 

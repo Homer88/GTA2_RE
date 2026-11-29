@@ -414,9 +414,9 @@ void Menu::SetFrontendState(int state) {
     //TODO: Реализовать на основе ассемблерного кода
     // Адрес: 0x00453A30 - Размер: 0xB байт
 }
+// 0x00451F60 IDA/BN Menu::SetFrontendState: FrontendState = 3. RE field-name impl.
 void Menu::SetFrontendState() {
-    //TODO: Реализовать на основе ассемблерного кода
-    // Адрес: 0x00451F60 - Размер: 0xB байт
+    this->FrontendState = 3;
 }
 void Menu::UpdateState() {
     //TODO: Реализовать на основе ассемблерного кода
@@ -2017,4 +2017,9 @@ void Menu::MenuDelete(byte status) {
 
 void Menu::StartGTAManager() {
     // Здесь будет запускаться Менаджер конфигурации
+}
+
+// 0x004538E0 IDA/BN Menu::NoOp: return 1.
+char Menu::NoOp() {
+    return 1;
 }

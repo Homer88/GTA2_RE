@@ -6,7 +6,7 @@ class Text {
 public:
 	char Language = 'e';
 	char *Base;
-	int NumberOfElements;
+	int Num;
 	Text();
 	~Text();
 	void Clear();
@@ -16,6 +16,8 @@ public:
 	wchar_t* ConvertWordsToBig(wchar_t* str);
 	wchar_t ConvertToUpper(wchar_t str);
     bool  LanguageJapan();	
+    // 0x00452E60 IDA/BN Text::GetLanguageJapan: return Language == 'j'. RE field-name alias.
+    bool GetLanguageJapan();
 };
 extern Text* gText;
 extern char gLanguage[256];

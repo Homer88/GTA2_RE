@@ -126,6 +126,11 @@ bool FileMgr::IsOpen() { return g_fileMgrOpen && g_fileMgrStream != nullptr; }
 FILE* FileMgr::GetStream() { return g_fileMgrStream; }
 const char* FileMgr::GetPath() { return g_fileMgrPath; }
 
+// 0x004D68DE IDA/BN FileMgr::LoadFileGxt: _fsopen(lpFileName, Mode, 64).
+FILE* FileMgr::LoadFileGxt(const char* lpFileName, const char* mode) {
+	return _fsopen(lpFileName, mode, 64);
+}
+
 
 int  FileMgr::ReadToken(FILE* f, WORD* out) {
     unsigned char i = 0;

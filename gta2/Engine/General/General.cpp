@@ -41,7 +41,8 @@ int General::cPlayer(void){
 
 
 int General::GetRandomNumber(void){
-        return 0;
-    }
+	// 0x0045F9E0 IDA/BN: return this->field_4; RE field name: RandomNumber.
+	return (int)this->RandomNumber;
+}
 
 void General::Update(void){}

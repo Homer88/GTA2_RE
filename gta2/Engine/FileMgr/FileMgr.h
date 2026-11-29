@@ -33,6 +33,8 @@ public:
 	static bool IsOpen();
 	static FILE* GetStream();
 	static const char* GetPath();
+	// 0x004D68DE IDA/BN FileMgr::LoadFileGxt: _fsopen(lpFileName, Mode, 64).
+	static FILE* LoadFileGxt(const char* lpFileName, const char* mode);
 };
 
 

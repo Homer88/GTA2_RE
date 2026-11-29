@@ -61,3 +61,11 @@ int Font::GetCharHeight(unsigned short style) {
 wchar_t Font::GetCharHeight(wchar_t) {
 	return 8;
 }
+
+// 0x004539D0 IDA/BN Font::GetRemapColour: Style::StyleGetRemapColour(gStyle, &style, &a2).
+int Font::GetRemapColour(short style, unsigned short a2) {
+	if (!gStyle) return 0;
+	wchar_t s = (wchar_t)style;
+	unsigned short a = a2;
+	return (int)gStyle->StyleGetRemapColour(&s, &a);
+}

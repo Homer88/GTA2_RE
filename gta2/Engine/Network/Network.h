@@ -142,8 +142,12 @@ private:
     int GetPlayerCount(void);
     // 0x00461DD0
     int SetCarSlotUsed(void);
+    // 0x00482090 IDA/BN Network::GetTypeGame: return MapGm::GetEndGameFlag(&gMapGm).
+    char GetTypeGame();
     // 0x004c7370
     bool IsNotTagGame();
+    // 0x00408A70 IDA/BN Network::ComparePlayerId: memcmp(a1, a2, 16) == 0.
+    static bool ComparePlayerId(const void* a1, const void* a2);
 };
 
 #endif // !__NETWORK_H_

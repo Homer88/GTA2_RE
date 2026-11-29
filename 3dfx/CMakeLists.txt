@@ -23,6 +23,6 @@ target_link_libraries(3DFX ${GLIDE3X_LIB})
 
 #dll
 add_library(3DFX_SHARED SHARED ${3DFX_SOURCE} ${3DFX_HEADERS})
-set_target_properties(3DFX_SHARED PROPERTIES OUTPUT_NAME "3DFX")
+set_target_properties(3DFX_SHARED PROPERTIES OUTPUT_NAME "3DFX" ARCHIVE_OUTPUT_NAME "3DFX_dll")
 target_include_directories(3DFX_SHARED PRIVATE ${3DFX_INCLUDES})
 target_link_libraries(3DFX_SHARED ${GLIDE3X_LIB})

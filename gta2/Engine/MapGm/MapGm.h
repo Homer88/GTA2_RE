@@ -50,9 +50,9 @@ public:
 	// 0x100 .. 0x1ff — путь к стилю (.sty)
 	char styFile[256];
 	// 0x200 .. 0x2ff — путь к скрипту (.scr)
-	char sctiptFile[256];
+	char ScriptFile[256];
 	// 0x300 .. 0x3ff — путь к файлу сохранения
-	char saveFile[256];
+	char SaveFile[256];
 	// 0x400 .. 0x404 — байтовые настройки
 	unsigned char playerArena;      // 0x400
 	unsigned char BonusStage;      // 0x401
@@ -95,6 +95,8 @@ public:
 	char* SetMapName(char* Source);
 	char* SetStyleName(char* Source);
 	char* SetScripName(char* Source);
+    // 0x0045E450 IDA/BN MapGm::SetScriptName: strncpy(ScriptFile,Source,255). RE field-name alias.
+    char* SetScriptName(char* Source);
 	char* SetSaveFile(char* Source);
 
 	void SetPlayerArena(char value);
@@ -159,6 +161,8 @@ public:
 	void SetIndex(char value);
 	// 0x0045e760
 	char GetIndex();
+	// 0x0045E760 IDA/BN MapGm::Get_45E760: return Index. RE field-name alias.
+	char Get_45E760();
 
 	// 0x0045e770/0x0045e7a0 вЂ” СЃС‚СЂРѕРєРё РёРјС‘РЅ
 	void SetNetworkNickName(unsigned short index, wchar_t* Source);
@@ -170,6 +174,8 @@ public:
 
 	// 0x0045e7f0 вЂ” PlayerArena[i] / PlayerID[i]
 	int GetPlayerArena(unsigned char id);
+	// 0x0045E7F0 IDA/BN MapGm::GetPlayerArena_0045E7F0: return PlayerArena[PlayerID]. RE field-name alias.
+	int GetPlayerArena_0045E7F0(unsigned char PlayerID);
 	// 0x0045e810
 	short GetPlayerID(unsigned char id);
 

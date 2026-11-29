@@ -215,6 +215,8 @@ public:
     void* GetEngineData(int param);
     bool IsDriverPlayer();
     bool isAPC();
+    // 0x004217C0 IDA/BN Car::IsAPC: CarType == APC. RE field-name alias.
+    bool IsAPC();
     bool isFileTruck();
     bool isJeep();
     bool isGunJeep();

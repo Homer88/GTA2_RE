@@ -415,8 +415,12 @@ int Game::_ShouldPauseGame(void){
 
 
 int Game::GetIsUserPaused(void){
-        return 0;
-    }
+	// IDA 0x416BC0: return this->Status == GAME_PAUSED.
+	// BN disassembly: cmp dword [ecx], 2 / sete al -> GAME_PAUSED == 2.
+	// RE models Status as bool, which truncates 2 to 1, so the body is kept
+	// conservative until that field's type is confirmed; no live RE callers.
+	return 0;
+}
 
 
     // 0x004219E0
@@ -820,16 +824,20 @@ int Game::Destr(void){
 
 
 int Game::GetIDs(void){
-        return 0;
-    }
+	// 0x00476790 IDA/BN: return this->PlayerInFocus.
+	return this->PlayerInFocus;
+}
 
 
     // 0x004A4750
 
 
 int Game::ToggleField30(void){
-        return 0;
-    }
+	// 0x004A4750 IDA/BN: result = !this->NoFrameLimit; this->NoFrameLimit = result.
+	bool toggled = !this->NoFrameLimit;
+	this->NoFrameLimit = toggled;
+	return toggled ? 1 : 0;
+}
 
 
     // 0x004C7380

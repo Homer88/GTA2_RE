@@ -124,6 +124,43 @@ int AudioManager::InitSoundSample3(void){
     }
 
 
+// 0x00410EE0 IDA/BN AudioManager::Handler_0EE0: if (a1==17) return 14; return (a2!=0)+14.
+int AudioManager::Handler_0EE0(int a1, char a2) {
+    if (a1 == 17)
+        return 14;
+    return (a2 != 0) + 14;
+}
+
+// 0x00410F00 IDA/BN AudioManager::Handler_0F00: car model -> engine sound group.
+int AudioManager::Handler_0F00(int a1) {
+    switch (a1) {
+    case 1: case 2: case 5: case 19: case 22: case 30: case 31: case 38:
+    case 44: case 46: case 49: case 53: case 57: case 71: case 83:
+        return 18;
+    case 3: case 7: case 11: case 17: case 21: case 54: case 63: case 64: case 86:
+        return 19;
+    case 8: case 13: case 16: case 29: case 36: case 40:
+        return 17;
+    case 27:
+        return 23;
+    case 60:
+        return 20;
+    default:
+        return 16;
+    }
+}
+
+// 0x00411120 IDA/BN AudioManager::Handler_1120: car model -> siren flag.
+char AudioManager::Handler_1120(int a1) {
+    switch (a1) {
+    case 3: case 7: case 11: case 17: case 21: case 58: case 63: case 64: case 86:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+
     // 0x004110D0
 
 

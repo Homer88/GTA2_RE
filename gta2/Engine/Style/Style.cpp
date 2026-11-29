@@ -17,7 +17,7 @@ Style *gStyle;
 Style::Style() {
     // IDA 0x4C08D0: InitSpecArray(arr1024), zero many fields. RE has partial layout; init known fields.
     this->InitSpecArray();
-    this->PallitrePal = 0;
+    this->PalitrePal = 0;
     this->ColorCar = nullptr;
     this->Tiles = 0;
     this->ColourDepth = 0;
@@ -311,6 +311,11 @@ bool Style::IsMapTileSpecial(unsigned short a2){
         return ArrayStyle[a2] == 4;
     }
 
+// 0x00462FB0 IDA/BN Style::IsSlotAttrFour: arr1024[a2] == 4. RE field-name alias.
+bool Style::IsSlotAttrFour(unsigned short a2) {
+    return IsMapTileSpecial(a2);
+}
+
 
     // 0x00462FD0
 
@@ -322,6 +327,11 @@ int Style::StyleGetSlotAttr(unsigned short index){
         if (result == 3) return 1;
         return result;
     }
+
+
+int Style::GetSlotAttr(unsigned short index) {
+    return this->StyleGetSlotAttr(index);
+}
 
 
     // 0x00463020
@@ -378,6 +388,11 @@ int Style::getCarModelById(unsigned char carType){
         }
         return 0;
     }
+
+// 0x004BF1F0 IDA/BN Style::GetCarModelById: RE name alias.
+int Style::GetCarModelById(unsigned char carType) {
+    return getCarModelById(carType);
+}
 
 
     // 0x004BF210
@@ -691,7 +706,7 @@ short Style::FindFreeTileIndex(){
 
 unsigned short Style::GetPallitrePal(){
         if (m_idaView) return m_idaView->PalitrePal;
-        return PallitrePal;
+        return PalitrePal;
     }
 
 
@@ -1315,27 +1330,27 @@ int Style::read_ppal_records_REAL(unsigned int dwBytes){
             }
             TrackFileMgrOwned(out, 1); // NewMemory raw buffer
             if (EnsureIdaViewForFileMgrDebug()) { m_idaView->field_2C = (int)reinterpret_cast<uintptr_t>(buf); m_idaView->field_30 = (int)out; m_idaView->PalitrePal = 0; }
-            PallitrePal = 0;
+            PalitrePal = 0;
             size_t sz = dwBytes; unsigned int rd = FileMgr::Read(buf, &sz);
             if (rd != dwBytes) {
                 std::FILE* f=std::fopen("gta2_style_filemgr.log","a");
                 if(f){std::fprintf(f,"style-filemgr PPAL short read got=%u want=%u\n",rd,dwBytes); std::fclose(f);}
                 // Keep partially read buffer tracked/visible for guarded debug inspection; do not process it.
-                PallitrePal = 0;
+                PalitrePal = 0;
                 return 0;
             }
             else {
                 unsigned short palCount = (unsigned short)(dwBytes >> 10);
-                PallitrePal = palCount;
+                PalitrePal = palCount;
                 if (m_idaView) m_idaView->PalitrePal = palCount; // IDA 0x4BFB50: PalitrePal = a2>>10 after read
             }
-            { std::FILE* f=std::fopen("gta2_style_filemgr.log","a"); if(f){std::fprintf(f,"style-filemgr PPAL ok size=%u pal=%u\n",dwBytes,(unsigned)PallitrePal); std::fclose(f);} }
-            return (int)PallitrePal; // IDA 0x4BFB50: result = a2>>10; PalitrePal = result; return result
+            { std::FILE* f=std::fopen("gta2_style_filemgr.log","a"); if(f){std::fprintf(f,"style-filemgr PPAL ok size=%u pal=%u\n",dwBytes,(unsigned)PalitrePal); std::fclose(f);} }
+            return (int)PalitrePal; // IDA 0x4BFB50: result = a2>>10; PalitrePal = result; return result
         }
         const StyleTileAssets* sta = StyleTiles_Get();
         if (!sta || !sta->loaded || !sta->ppal) return 0;
         unsigned int palCount = sta->physPalCount;
-        PallitrePal = (unsigned short)palCount;
+        PalitrePal = (unsigned short)palCount;
         if (m_idaView) { m_idaView->field_2C = (int)reinterpret_cast<uintptr_t>(sta->ppal); m_idaView->field_30 = (int)sta->ppalBytes; m_idaView->PalitrePal = (unsigned short)palCount; }
         return 1;
     }
@@ -1901,7 +1916,7 @@ void Style::Unload(void){
         // RE guarded: only clear debug-owned adapter and reset debug-visible RE fields.
         // Do NOT free unknown raw pointers in partial RE object / StyleTiles-owned chunks.
         ClearIdaViewDebug();
-        PallitrePal = 0;
+        PalitrePal = 0;
         ColorCar = nullptr;
         Tiles = 0;
         m_idaViewSprxBytes = 0;

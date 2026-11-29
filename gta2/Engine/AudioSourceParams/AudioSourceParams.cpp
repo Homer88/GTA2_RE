@@ -27,3 +27,8 @@ int Update(AudioSourceParams* p)
     (void)p;
     return 0;
 }
+
+// 0x0041D070 IDA/BN AudioSourceParams::Point2D: returns this.
+AudioSourceParams* AudioSourceParams::Point2D() {
+    return this;
+}

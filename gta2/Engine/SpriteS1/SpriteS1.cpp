@@ -154,8 +154,12 @@ int SpriteS1::SpriteS1SetCollision(void){
     // 0x0048A8D0
 
 
+// 0x0048A8D0 IDA: return this->FirstArrayCarTransforms != 0.
+// BN: dword [ecx]; port/gta2_clean.h: SpriteS1.FirstElement at +0.
+// RE name is FirstCarTransforms (ctor sets it to &ArrayCarTransforms[0]).
+// Field-name impl; no layout/type change and no RE call sites.
 int SpriteS1::IsNotEmpty(void){
-        return 0;
+        return this->FirstCarTransforms != nullptr ? 1 : 0;
     }
 
 

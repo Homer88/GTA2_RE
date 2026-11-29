@@ -11,6 +11,8 @@ struct AudioSourceParams {
 
     static int  sub_41F9D0(AudioSourceParams* p);
     static void SetCameraBounds(AudioSourceParams* p);
+    // 0x0041D070 IDA/BN AudioSourceParams::Point2D: returns this.
+    AudioSourceParams* Point2D();
 };
 #pragma pack(pop)
 

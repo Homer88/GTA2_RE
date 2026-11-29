@@ -37,6 +37,12 @@ public:
     int InitSoundSample2(void);
     // 0x00410DC0
     int InitSoundSample3(void);
+    // 0x00410EE0 IDA/BN AudioManager::Handler_0EE0: if (a1==17) return 14; return (a2!=0)+14.
+    static int Handler_0EE0(int a1, char a2);
+    // 0x00410F00 IDA/BN AudioManager::Handler_0F00: car model -> engine sound group.
+    static int Handler_0F00(int a1);
+    // 0x00411120 IDA/BN AudioManager::Handler_1120: car model -> siren flag.
+    static char Handler_1120(int a1);
     // 0x004110D0
     int SetCarEmergencySound(void);
     // 0x004111B0

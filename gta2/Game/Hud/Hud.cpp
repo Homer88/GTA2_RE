@@ -260,7 +260,7 @@ int Hud::DrawUI(void){
                 if (w) { DrawGTATextRaw_7280(w, pr.x, pr.y); ++probeHits; }
             }
         }
-        std::snprintf(buf, sizeof(buf), "text probes=%d gxt=%d", probeHits, gText ? gText->NumberOfElements : -1);
+        std::snprintf(buf, sizeof(buf), "text probes=%d gxt=%d", probeHits, gText ? gText->Num : -1);
         AddDebugLine(buf);
         // IDA 0x4CA440 calls Hud::DrawSprite_Wrapper(this) among HUD subsystem draws.
         // RE: keep DrawSprite_Wrapper as the debug-only A2C0/ABI9 probe site; call it here
@@ -363,4 +363,31 @@ int Hud::UpdateAll(void){
 // 0x004C69C0 IDA Hud::Hud1: field_0=0. RE field-name impl.
 void Hud::Hud1() {
     this->field_0 = 0;
+}
+
+// 0x004A4760 IDA/BN Hud::ToggleFlag: field_0 = (field_0 == 0); return field_0. RE field-name impl.
+bool Hud::ToggleFlag() {
+    this->field_0 = (this->field_0 == 0);
+    return this->field_0 != 0;
+}
+
+
+// 0x00472570 IDA/BN Hud::CountDecimalDigits.
+int Hud::CountDecimalDigits(int* a1) {
+    int value = a1 ? *a1 : 0;
+    if (value < 0) value = -value;
+    int digits = 1;
+    while (value >= 10) { value /= 10; ++digits; }
+    return digits;
+}
+
+// 0x00462B90 IDA/BN Hud::SwapArrowDirection.
+int Hud::SwapArrowDirection(int direction) {
+    switch (direction) {
+        case 1: return 2;
+        case 2: return 1;
+        case 3: return 4;
+        case 4: return 3;
+        default: return 0;
+    }
 }

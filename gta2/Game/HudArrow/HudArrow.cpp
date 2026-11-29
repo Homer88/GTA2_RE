@@ -32,6 +32,12 @@ int HudArrow::SetSpriteId(void){
         return 0;
     }
 
+// 0x004C6FE0 IDA/BN HudArrow::SetSpriteID: S86_2_1[0].m_nSpriteId = a2.
+// Guarded no-op: HudArrow RE layout has no confirmed S86_2_1/m_nSpriteId mapping.
+void HudArrow::SetSpriteID(short /*a2*/) {
+    // no-op until HudArrow layout is RE-confirmed
+}
+
 
     // 0x004C6FF0
 

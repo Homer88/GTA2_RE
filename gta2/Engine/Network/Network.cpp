@@ -4,6 +4,12 @@
 //#include <dplobby.h> // Заголовок для работы с лобби
 #include "../../Engine/MapGm/MapGm.h"
 #include "Network.h"
+#include <cstring>
+
+// 0x00482090 IDA/BN Network::GetTypeGame: return MapGm::GetEndGameFlag(&gMapGm).
+char Network::GetTypeGame() {
+    return gMapGm ? gMapGm->GetEndGameFlag() : 0;
+}
 
 bool Network::IsNotTagGame() {
     return gMapGm->GetEndGameFlag() != TAG_GAME;
@@ -525,3 +531,10 @@ int Network::GetPlayerCount(void){
 int Network::SetCarSlotUsed(void){
         return 0;
     }
+
+
+// 0x00408A70 IDA/BN Network::ComparePlayerId.
+bool Network::ComparePlayerId(const void* a1, const void* a2) {
+    if (!a1 || !a2) return false;
+    return std::memcmp(a1, a2, 16u) == 0;
+}

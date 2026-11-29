@@ -113,16 +113,22 @@ int Ped::GetFlags1(void){
     // 0x004039D0
 
 
+// IDA 0x4039D0: BYTE2(this->PositionZ2); IDA name is stale here.
+// BN: byte [ecx+0x226]; port/gta2_clean.h maps +0x226 -> ExitAnimState.
+// RE field-name impl; no layout/type change and no RE call sites.
 int Ped::GetFlags2(void){
-        return 0;
+        return (int)(unsigned char)this->ExitAnimState;
     }
 
 
     // 0x004039E0
 
 
+// IDA 0x4039E0: return BYTE1(this->PositionZ2); IDA name is stale here.
+// BN: byte [ecx+0x225]; port/gta2_clean.h maps +0x225 -> DamageState.
+// RE field-name impl; no layout/type change and no RE call sites.
 int Ped::GetDamageState(void){
-        return 0;
+        return (int)(unsigned char)this->DamageState;
     }
 
 
@@ -295,24 +301,33 @@ int Ped::GetDeadPed(void){
     // 0x00403B70
 
 
+// IDA 0x403B70: return this->GameObject2 != 0; IDA name is stale here.
+// BN: [ecx+0x168]; port/gta2_clean.h maps +0x168 -> GameObject_, RE GameObject1.
+// RE field-name impl; no layout/type change and no RE call sites.
 int Ped::GetExitAnimState(void){
-        return 0;
+        return this->GameObject1 != nullptr ? 1 : 0;
     }
 
 
     // 0x00403B80
 
 
+// IDA 0x403B80: *(DWORD*)&this->field_10B != 0; IDA name is stale here.
+// BN: [ecx+0x16C]; port/gta2_clean.h maps +0x16C -> CurrentCar, RE CurrentCar2.
+// RE field-name impl; no layout/type change and no RE call sites.
 int Ped::IsInsideVehicle(void){
-        return 0;
+        return this->CurrentCar2 != nullptr ? 1 : 0;
     }
 
 
     // 0x00403B90
 
 
+// IDA 0x403B90: ((PositionX1 >> 2) & 1); IDA name is stale here.
+// BN: dword [ecx+0x21C] >> 2 & 1; port/gta2_clean.h maps +0x21C -> Flags.
+// RE field-name impl using Flags (same stale-name case as IsInAction).
 int Ped::GetStance(void){
-        return 0;
+        return (int)((this->Flags >> 2) & 1u);
     }
 
 
@@ -573,8 +588,11 @@ int Ped::DisableGameObject(void){
     // 0x00433B70
 
 
+// IDA 0x433B70: HIWORD(this->PositionY); IDA name is stale here.
+// BN: word [ecx+0x216]; port/gta2_clean.h maps +0x216 -> Health.
+// RE field-name impl; no layout/type change and no RE call sites.
 int Ped::GetHealthPlayer(void){
-        return 0;
+        return (int)this->Health;
     }
 
 
@@ -662,8 +680,13 @@ int Ped::GetPedFromSprite(void){
     // 0x00433DA0
 
 
+// IDA 0x433DA0: (this->PositionX1 & 0x2000000) != 0 && this->GameObject2.
+// BN: test dword [ecx+0x21C], 0x2000000; then dword [ecx+0x168].
+// port/gta2_clean.h maps +0x21C -> Flags and +0x168 -> GameObject_, which is
+// GameObject1 in RE; IDA field names are stale here. RE field-name impl,
+// no layout/type change and there are no RE call sites.
 int Ped::IsInAction(void){
-        return 0;
+        return (this->Flags & 0x2000000u) != 0 && this->GameObject1 != nullptr ? 1 : 0;
     }
 
 
@@ -1784,6 +1807,11 @@ int Ped::SetHealthFullPlayer(void){
 void Ped::SetStatusFlag(void){
         this->PositionX1 |= 0x4000000u;
     }
+
+// 0x00433CA0 IDA/BN Ped::Ped_IsInCar: (PositionX1 >> 11) & 1. RE field-name impl.
+unsigned char Ped::Ped_IsInCar() {
+    return (unsigned char)(((unsigned int)this->PositionX1 >> 11) & 1u);
+}
 
 
     // 0x004AF860

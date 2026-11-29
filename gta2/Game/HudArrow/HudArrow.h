@@ -14,6 +14,8 @@ class HudArrow{
     int AreBothArrowTracesUsed(void);
     // 0x004C6FE0
     int SetSpriteId(void);
+    // 0x004C6FE0 IDA/BN HudArrow::SetSpriteID: S86_2_1[0].m_nSpriteId = a2. RE name alias, guarded no-op until layout mapped.
+    void SetSpriteID(short a2);
     // 0x004C6FF0
     int SetSprite(void);
     // 0x004C7050

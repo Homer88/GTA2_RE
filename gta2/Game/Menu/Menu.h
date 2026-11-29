@@ -376,5 +376,8 @@ void MenuDelete(byte status);
     // 1 функций
     // 0x004C1F80: Menu::HandleMenu
     void HandleMenu();
+
+    // 0x004538E0 IDA/BN Menu::NoOp: return 1.
+    static char NoOp();
 };
 #endif // MENU_H

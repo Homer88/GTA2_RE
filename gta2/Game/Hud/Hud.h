@@ -65,8 +65,8 @@ class Hud{
 
 // ==== импорт имён из gm ====
     // 9 функций
-    // 0x004A4760: Hud::ToggleFlag
-    void ToggleFlag();
+    // 0x004A4760 IDA/BN Hud::ToggleFlag: field_0 = (field_0 == 0); return field_0. RE field-name impl.
+    bool ToggleFlag();
     // 0x004C6CA0: Hud::AnimatePlayerStats
     void AnimatePlayerStats();
     // 0x004C74F0: Hud::DrawGangStatus
@@ -83,6 +83,10 @@ class Hud{
     void DrawNumber();
     // 0x004C8E30: Hud::DrawTime
     void DrawTime();
+    // 0x00472570 IDA/BN Hud::CountDecimalDigits(int*): decimal digit count.
+    static int CountDecimalDigits(int* a1);
+    // 0x00462B90 IDA/BN Hud::SwapArrowDirection: 1<->2, 3<->4, default 0.
+    static int SwapArrowDirection(int direction);
 };
 extern Hud* gHud;
 #endif // !__HUD_H_

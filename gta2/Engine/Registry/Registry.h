@@ -34,6 +34,11 @@ public:
 	bool OpenOrCreatePlayerName(PHKEY phkResult);
 	LSTATUS SetPlayerName(LPCSTR lpValueName, BYTE Data);
 	LSTATUS GetPlayerName(LPCSTR lpValueName, char* Data, int size);
+
+	// 0x004B59C0 IDA/BN Registry::SetString: RegSetValueExA(REG_SZ, strlen+1)==0.
+	static bool SetString(HKEY hKey, LPCSTR lpValueName, BYTE* lpData);
+	// 0x004B5A00 IDA/BN Registry::SetDword: RegSetValueExA(REG_DWORD,4)==0.
+	static bool SetDword(HKEY hKey, LPCSTR lpValueName, BYTE Data);
 	
 };
 extern Registry *gRegistry;

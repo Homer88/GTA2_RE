@@ -14,7 +14,7 @@ file(GLOB BINKW32_HEADERS "*.h")
 add_library(BINKW32 STATIC ${BINKW32_SOURCE} ${BINKW32_HEADERS})
 #dll
 add_library(BINKW32_SHARED SHARED ${BINKW32_SOURCE} ${BINKW32_HEADERS})
-set_target_properties(BINKW32_SHARED PROPERTIES OUTPUT_NAME "BINKW32")
+set_target_properties(BINKW32_SHARED PROPERTIES OUTPUT_NAME "BINKW32" ARCHIVE_OUTPUT_NAME "BINKW32_dll")
 # NOTE: Exports.def is intentionally NOT linked yet. gta2.exe statically imports
 # 18 _Bink*@N entry points, but main.cpp only defines BinkCheckCursor /
 # BinkRestoreCursor, so the def would not resolve. Keep using retail binkw32.dll

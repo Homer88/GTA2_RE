@@ -8,6 +8,9 @@ public:
 	int GetCharHeight(unsigned short style); // IDA 0x4539B0
 	wchar_t GetCharHeight(wchar_t); // legacy compat
 
+	// 0x004539D0 IDA/BN Font::GetRemapColour: Style::StyleGetRemapColour(gStyle, &style, &a2).
+	static int GetRemapColour(short style, unsigned short a2);
+
 };
 
 

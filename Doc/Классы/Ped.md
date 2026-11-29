@@ -1,13 +1,22 @@
 # Ped
 
 - **Место**: `gta2/Game/Ped/`
-- **Файлы**: `.cpp` 1769 строк, `.h` 604 строк
+- **Файлы**: `.cpp` 1838 строк, `.h` 668 строк
 - **Методов**: 246
-- **Полностью реализовано**: 7
+- **Полностью реализовано**: 14
 - **Частично (TODO/незавершено)**: 0
-- **Заглушки**: 209
+- **Заглушки**: 202
 - **Объявлено, но не определено**: 30
 - **Реализация в целом: ~3%** (полные + 0.5*частичные)
+- **`IsInAction()`** (`0x433DA0`): IDA-имена `PositionX1`/`GameObject2` здесь устарели. BN читает бит `0x2000000` по `+0x21C` и объект по `+0x168`; `port/gta2_clean.h` сопоставляет их с `Flags` и `GameObject_`. В RE это `Flags` / `GameObject1`. Реализация по именам полей без смены раскладки; call-site в RE нет. Smoke после правки `10/10`.
+- **`GetDamageState()`** (`0x4039E0`): IDA `BYTE1(PositionZ2)`, BN `byte [ecx+0x225]`, port `DamageState`. RE-поле `DamageState`; имя IDA устарело.
+- **`GetStance()`** (`0x403B90`): IDA `(PositionX1 >> 2) & 1`, BN `dword [ecx+0x21C] >> 2 & 1`, port `Flags`. RE-поле `Flags`; те же stale-имена, что и у `IsInAction()`.
+- **`GetHealthPlayer()`** (`0x433B70`): IDA `HIWORD(PositionY)`, BN `word [ecx+0x216]`, port `Health`. RE-поле `Health`.
+- Все три геттера реализованы по именам полей без смены сигнатуры/раскладки и без call-site в RE. Smoke после правки `10/10`.
+- **`GetFlags2()`** (`0x4039D0`): IDA `BYTE2(PositionZ2)`, BN `byte [ecx+0x226]`, port `ExitAnimState`. RE-поле `ExitAnimState`; имя IDA устарело.
+- **`GetExitAnimState()`** (`0x403B70`): IDA `GameObject2 != 0`, BN `[ecx+0x168]`, port `GameObject_` → RE `GameObject1`. Реализовано как проверка указателя.
+- **`IsInsideVehicle()`** (`0x403B80`): IDA `field_10B != 0`, BN `[ecx+0x16C]`, port `CurrentCar` → RE `CurrentCar2`. Реализовано как проверка указателя.
+- Smoke после этой правки `10/10`; сигнатуры и раскладка не менялись, call-site в RE нет.
 
 ## Полностью реализованные методы
 
@@ -20,6 +29,13 @@
 | `SetPoliceNoStar()` | 379 | 4 |  |
 | `SetPoliceStarLevel(unsigned short CopLevel)` | 788 | 29 |  |
 | `HealPed()` | 958 | 12 |  |
+| `IsInAction()` | 679 | 2 | 0x433DA0 |
+| `GetDamageState()` | 127 | 2 | 0x4039E0 |
+| `GetStance()` | 320 | 2 | 0x403B90 |
+| `GetHealthPlayer()` | 585 | 2 | 0x433B70 |
+| `GetFlags2()` | 119 | 2 | 0x4039D0 |
+| `GetExitAnimState()` | 307 | 2 | 0x403B70 |
+| `IsInsideVehicle()` | 318 | 2 | 0x403B80 |
 
 ## Заглушки (мини-тела / return-заглушки)
 
@@ -36,8 +52,6 @@
 | `GetCurrentState()` | 72 | 3 |  |
 | `SetTargetCarDoorIndex()` | 89 | 3 |  |
 | `GetFlags1()` | 97 | 3 |  |
-| `GetFlags2()` | 105 | 3 |  |
-| `GetDamageState()` | 113 | 3 |  |
 | `GetSub_4039F0()` | 121 | 3 |  |
 | `GetPositionX()` | 129 | 3 |  |
 | `GetPositionY()` | 137 | 3 |  |
@@ -57,9 +71,6 @@
 | `SetVehicleDamageState()` | 267 | 3 |  |
 | `SetExitAnimationState()` | 275 | 3 |  |
 | `GetDeadPed()` | 283 | 3 |  |
-| `GetExitAnimState()` | 291 | 3 |  |
-| `IsInsideVehicle()` | 299 | 3 |  |
-| `GetStance()` | 307 | 3 |  |
 | `GetPositionZ()` | 315 | 3 |  |
 | `GetCarPlayers()` | 323 | 3 |  |
 | `GetPosition()` | 331 | 3 |  |
@@ -88,7 +99,6 @@
 | `SetIdleAction()` | 532 | 3 |  |
 | `Get_433B40()` | 540 | 3 |  |
 | `DisableGameObject()` | 548 | 3 |  |
-| `GetHealthPlayer()` | 556 | 3 |  |
 | `SetParam()` | 564 | 3 |  |
 | `GetRemap()` | 572 | 3 |  |
 | `SetFlag()` | 580 | 3 |  |
@@ -99,7 +109,6 @@
 | `SetActionState()` | 620 | 3 |  |
 | `GetOCcupationIsElvis()` | 628 | 3 |  |
 | `GetPedFromSprite()` | 636 | 3 |  |
-| `IsInAction()` | 644 | 3 |  |
 | `GetPoliceStar()` | 652 | 3 |  |
 | `SetNextAction()` | 660 | 3 |  |
 | `ResetPedState()` | 668 | 3 |  |
