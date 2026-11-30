@@ -97,7 +97,7 @@
 | RouteInfo | `gta2/Game/RouteInfo` | 1 | 0 | 0 | 1 | 0 | 0% | 10 |
 | SaveSlotAnimatedValue | `gta2/Game/SaveSlotAnimatedValue` | 15 | 4 | 0 | 7 | 4 | 27% | 95 |
 | SkidmarkInfo | `gta2/Game/SkidmarkInfo` | 3 | 0 | 0 | 3 | 0 | 0% | 26 |
-| SpawnPoint | `gta2/Game/SpawnPoint` | 22 | 3 | 0 | 14 | 5 | 14% | 169 |
+| SpawnPoint | gta2/Game/SpawnPoint | 25 | 10 | 0 | 10 | 5 | 40% | 259 |
 | Sphere3D | `gta2/Game/Sphere3D` | 1 | 0 | 0 | 1 | 0 | 0% | 10 |
 | StreamWriter | `gta2/Game/StreamWriter` | 4 | 1 | 0 | 3 | 0 | 25% | 39 |
 | Tango | `gta2/Game/Tango` | 4 | 4 | 0 | 0 | 0 | 100% | 41 |
@@ -105,7 +105,7 @@
 | Taxi | `gta2/Game/Taxi` | 8 | 6 | 0 | 2 | 0 | 75% | 61 |
 | Teleporter | `gta2/Game/Teleporter` | 2 | 0 | 0 | 2 | 0 | 0% | 18 |
 | TextLabel | `gta2/Game/TextLabel` | 9 | 5 | 0 | 4 | 0 | 56% | 112 |
-| TileNode | `gta2/Engine/TileNode` | 3 | 3 | 0 | 0 | 0 | 100% | 25 |
+| TileNode | `gta2/Engine/TileNode` | 5 | 5 | 0 | 0 | 0 | 100% | 41 |
 | TimeCycle | `gta2/Game/TimeCycle` | 5 | 1 | 0 | 4 | 0 | 20% | 48 |
 | TrafficCar | `gta2/Game/TrafficCar` | 7 | 3 | 0 | 1 | 3 | 43% | 49 |
 | TrafficLigthStruct | `gta2/Game/TrafficLigthStruct` | 4 | 3 | 0 | 1 | 0 | 75% | 32 |

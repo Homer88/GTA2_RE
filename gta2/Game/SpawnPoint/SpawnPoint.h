@@ -24,6 +24,8 @@ class SpawnPoint{
     int SubtractSprite(void);
     // 0x00401B60
     int WorldCoordinateToScreenCoord(void);
+    // 0x00403650
+    int RemovePedsFromCarsAndCompact(void);
     // 0x004037A0
     int HasActivePeds(void);
     // 0x004038F0
@@ -32,6 +34,10 @@ class SpawnPoint{
     int UpdateAll(void);
     // 0x00403C40
     int IsGroupAlive(void);
+    // 0x00403D10 IDA Ped::CheckInsideVehicle / BN PedGroup::CheckLeaderInVehicle; Ped_ +0x2C.
+    int CheckLeaderInVehicle(void);
+    // 0x00403D20 IDA AIController::IsPedInActiveState / BN PedGroup::IsLeaderInState3Or5; Ped_ +0x2C.
+    int IsLeaderInState3Or5(void);
     // 0x00403DA0
     int ProcessPeds(void);
     // 0x00403E90
@@ -67,10 +73,10 @@ class SpawnPoint{
 
 
     // 0x0049E540
-    // (gm) старый: Player::IsTileBlockedPlayer -> SpawnPoint::IsSlotActive
+    // (gm) : Player::IsTileBlockedPlayer -> SpawnPoint::IsSlotActive
     int IsSlotActive(int arg0, int arg1);
     // 0x0049E570
-    // (gm) старый: Player::IsTileOneWay -> SpawnPoint::IsSlotFree
+    // (gm) : Player::IsTileOneWay -> SpawnPoint::IsSlotFree
     int IsSlotFree(int arg0, int arg1);
 };
 static_assert(sizeof(SpawnPoint) == 0x44, "SpawnPoint/S169 layout must match IDA/port");

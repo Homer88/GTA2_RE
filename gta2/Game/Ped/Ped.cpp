@@ -470,8 +470,12 @@ int Ped::GetPositionZ(int* Z){
     // 0x00416B60
 
 
+// IDA 0x416B60 / BN Ped::GetCarPlayers: return *(Car**)&this->field_10B.
+// BN: dword [ecx+0x16C]; port/gta2_clean.h maps +0x16C -> CurrentCar, RE field
+// is CurrentCar2 (same proof as IsInsideVehicle). RE field-name impl; legacy
+// int return preserved; live Player.cpp call sites use truthiness.
 int Ped::GetCarPlayers(void){
-        return 0;
+        return (int)(uintptr_t)this->CurrentCar2;
     }
 
 
@@ -1151,7 +1155,7 @@ int Ped::BasicCleanup(void){
         this->Remap = 0xff;
         this->TargetCarDoor = 1;
         this->IdPed = 0;
-        // TODO дописывать нужно.
+        // TODO  .
         return 0;
     }
 

@@ -12,6 +12,10 @@ class TileNode{
     unsigned int GetSegmentIndex();
     // 0x0040CED0 IDA/BN: int GetHighBit(); return *(unsigned __int16*)this >> 15.
     int GetHighBit();
+    // 0x0040CEE0 IDA/BN: TileNode::IsInBoundsA; bytes [c,e,d,f] bounds check. No RE call sites.
+    bool IsInBoundsA(short a2, short a3);
+    // 0x0040CF20 IDA/BN: TileNode::IsInBoundsB; bytes [4,6,5,7] bounds check. No RE call sites.
+    bool IsInBoundsB(short a2, short a3);
 
 };
 #endif // !__TILENODE_H_
