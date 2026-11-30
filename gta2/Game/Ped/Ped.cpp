@@ -1,4 +1,5 @@
 #include "../Car/Car.h"
+#include "../../Engine/GameObject/GameObject.h"
 #include "../PowerUp/PowerUp.h"
 #include "../Player/Player.h"
 #include "Ped.h"
@@ -155,8 +156,11 @@ int Ped::GetDamageState(void){
     // 0x004039F0
 
 
+// IDA 0x4039F0: Ped::GetUnused51 returns HIWORD(this->ElvisLeader) - stale field name.
+// BN: Ped::GetUnused51; mov ax,[ecx+0x20E]; retn. Port Ped.field_20E +0x20E.
+// Raw word read inside accepted Ped layout; no layout change; no RE call sites.
 int Ped::GetSub_4039F0(void){
-        return 0;
+        return *(unsigned short*)((char*)this + 0x20E);
     }
 
 
@@ -196,21 +200,35 @@ void Ped::GetPositionY(int* Y){
     // 0x00403A20
 
 
-int Ped::ResetSpecialParam(void){
-        return 0;
+// IDA 0x403A20: LOBYTE(this->X)=0. BN: Ped::ResetSpecialParam; mov byte [ecx+0x228],0; retn.
+// Port/gta2_clean.h field_228 at +0x228. Raw byte write; no layout change; no RE call sites.
+void Ped::ResetSpecialParam(void){
+        *((unsigned char*)this + 0x228) = 0;
     }
 
 
     // 0x00403A30
 
 
-int Ped::ResetToDefaults(void){
-        return 0;
+// IDA 0x403A30: *(_DWORD*)&this->field_103=0; LOBYTE(this->field_1D8)=0.
+// BN: Ped::ResetToDefaults; xor eax,eax; mov dword [ecx+0x164],eax; mov byte [ecx+0x23C],al; retn.
+// Port: field_164 +0x164, CarId +0x23C (RE CarId). No layout change; no RE call sites.
+void Ped::ResetToDefaults(void){
+        *(int*)((char*)this + 0x164) = 0;
+        *((unsigned char*)this + 0x23C) = 0;
     }
 
 
     // 0x00403A50
 
+
+// IDA 0x403A50 stale decompile (shows LinkTo body) but BN: Ped::SetFlags;
+// mov ecx,[ecx+0x168]; jmp GameObject::LinkTo.
+// Port/RE: GameObject_ +0x168 -> GameObject1. Delegates to GameObject::LinkTo;
+// typed overload takes arg; legacy no-arg stub kept. No RE call sites.
+void Ped::SetFlags(int next){
+        if (this->GameObject1) this->GameObject1->LinkTo(next);
+    }
 
 int Ped::SetFlags(void){
         return 0;
@@ -481,11 +499,11 @@ int Ped::GetAndResetFlag(void){
     }
 
 
-    // 0x00420B50
+    // 0x00420B50 IDA/BN/port: char [ecx+0x267] === Ped.field_267; legacy int kept.
 
 
 int Ped::GetMissionThreadId(void){
-        return 0;
+        return *(char*)((char*)this + 0x267);
     }
 
 
@@ -1013,6 +1031,13 @@ int Ped::GetCopStars(void){
         if (stars >= LEVEL_WANTED_2) return 2;
         return stars >= LEVEL_WANTED_1 ? 1 : 0;
     }
+
+// IDA 0x434D60 / BN disasm: call Ped::GetCopStars; cmp al, [esp+4]; seta al; retn 0x4.
+// Port prototype: bool Ped_IsCopStarsExceeding(Ped*, unsigned __int8). No RE call sites;
+// bool return preserved as int. Delegates to the verified GetCopStars() field-name impl.
+int Ped::IsCopStarsExceeding(unsigned char a2){
+    return this->GetCopStars() > a2 ? 1 : 0;
+}
 
 
     // 0x00434C40
@@ -2066,4 +2091,10 @@ int Ped::ShowMessageToPlayer(void){
 // Pure getter, no RE call sites.
 int Ped::GetID(void){
         return this->IdPlayer;
+    }
+
+// IDA 0x433BE0 names this ClearCarriedPed; BN: dword [ecx+0x144] = 0.
+// Same body as the already proven Ped::ClearCarriedPed(); legacy void kept.
+void Ped::ClearTarget(){
+        this->ClearCarriedPed();
     }

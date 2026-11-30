@@ -18,6 +18,10 @@ class SaveSlotAnimatedValue{
     int InitPlayer(void);
     // 0x004B74D0 IDA/BN: return this; pointer preserved as int.
     int ValueGet(void);
+    // 0x004B7570 IDA: return (PlayerStats *)&this->PlayerStats1.
+    // BN: lea eax,[ecx+0x38]; retn. Port: PlayerStats.PlayerStats1 at +0x38.
+    // Proof-backed raw address-of-field; no RE member/layout change. Pointer kept as int.
+    int SaveSlotAnimatedValueGetValue(void);
     // 0x004B85B0
     int LogCarEvent(void);
     // 0x004B8870

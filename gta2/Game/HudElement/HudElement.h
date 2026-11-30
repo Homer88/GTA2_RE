@@ -37,5 +37,9 @@ class HudElement{
     void SetActive();
     // 0x00476AB0 IDA/BN: byte [this+0x29] = 0 (port HudElement.field_29).
     void SetInactive();
+    // 0x00476A90 IDA/BN/port: dword [this+0x20] (HudElement.field_20).
+    int GetValue();
+    // 0x0044C860 IDA/BN/port: dword [[this+0]] == 2 (HudElement.field).
+    int IsActive();
 };
 #endif // !__HUDELEMENT_H_

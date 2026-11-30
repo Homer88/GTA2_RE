@@ -59,6 +59,12 @@ private:
     int RemovePlayerByName(void);
     // 0x00409C40
     int GetIndex(void);
+    // 0x00409A30 IDA/BN: Network::SetCurrentPlayerIndex, dword [this+0x754]
+    // (IDA *(_DWORD*)this + 469). Raw write inside the accepted 0x105C skeleton.
+    int SetCurrentPlayerIndex(int value);
+    // 0x00434B60 IDA/BN: bool IsOwnedByPlayer(Player **this, Ped *a2):
+    // *this && Player::GetPed(*this) == a2. BN name Network::IsOwnedByPlayer.
+    bool IsOwnedByPlayer(class Ped* ped);
     // 0x00409C50
     int AngleDiff(void);
     // 0x00409C80
@@ -77,6 +83,9 @@ private:
     int SendData(void);
     // 0x00409E90
     int OnStartRejected(void);
+    // 0x00409F20 IDA/BN/port: dword [this+0x5C8], port Network.field_5C8.
+    // Proof-backed raw read inside the accepted 0x105C skeleton; no RE call sites.
+    int GetField0x5C8(void);
     // 0x00409F70
     int OnGameStart(void);
     // 0x00409F90
@@ -151,6 +160,12 @@ private:
     char GetTypeGame();
     // 0x004c7370
     bool IsNotTagGame();
+    // 0x00482050 IDA/BN/port: clear Player_ +0, field_1C +0x1C,
+    // SaveSlot bytes +4..+0x1B (24), field_20 +0x20, field_24 +0x24.
+    int ResetPlayersAndSaveSlots(void);
+    // 0x004820C0 IDA/BN: Network* ResetAndReturn(Network*):
+    // ResetPlayersAndSaveSlots(this); return this.
+    Network* ResetAndReturn(void);
     // 0x00408A70 IDA/BN Network::ComparePlayerId: memcmp(a1, a2, 16) == 0.
     static bool ComparePlayerId(const void* a1, const void* a2);
 };

@@ -67,6 +67,15 @@ int CrashData::GetValue(void){
     return *(int*)((char*)this + 0x20);
 }
 
+// IDA 0x476AC0: return this->field_C == 3.
+// BN: cmp dword [ecx+0xC], 3; sete al; retn.
+// Port cross-check: S119.field_C at +0xC. RE keeps the field inside the additive
+// skeleton pad; this is a proof-backed raw read with no layout change.
+// bool return preserved; no RE call sites.
+bool CrashData::IsMissionStateActive(void){
+    return *(int*)((char*)this + 0x0C) == 3;
+}
+
 
     // 0x00476AA0
 

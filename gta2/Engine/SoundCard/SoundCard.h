@@ -120,6 +120,10 @@ class SoundCard{
     int CloseAudioSystem(void);
     // 0x004B7250
     int InitializeAudioSystem(void);
+    // 0x004B7540 IDA/BN: static __stdcall (a2 * (32000 - word [a1+0x74])) / 32000.
+    // Port +0x74 == SoundCard.sampleHandles[0x1C]. Explicit pointer, no RE field
+    // access and no layout change; no live RE call sites.
+    static unsigned int __stdcall ScaleSampleVolume(int a1, int a2);
     // 0x004B72B0
     int Initialize3DAudioWithDirectSound(void);
 };

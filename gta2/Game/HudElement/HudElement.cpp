@@ -28,3 +28,16 @@ int HudElement::SetColor(int color){
     *(int*)((char*)this + 0x10) = color;
     return color;
 }
+
+// IDA 0x476A90 / BN disasm: dword [ecx+0x20].
+// Port cross-check: HudElement.field_20 at +0x20. No RE call sites.
+int HudElement::GetValue(){
+    return *(int*)((char*)this + 0x20);
+}
+
+// IDA 0x44C860 / BN disasm: dword [ecx] is a pointer; compare dword [ptr] == 2.
+// Port cross-check: HudElement.field at +0 (pointer to active state). No RE call sites.
+// IDA bool / BN char return preserved as legacy int.
+int HudElement::IsActive(){
+    return **(int**)this == 2;
+}

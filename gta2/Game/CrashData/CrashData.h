@@ -32,6 +32,9 @@ class CrashData{
     void UpdateBoth(void);  // (gm) старый: RemoveCrashObjects -> UpdateBoth
     // 0x00476A90 IDA/BN: dword [this+0x20] (S119.field_20 / HudElement.field_20).
     int GetValue(void);  // (gm) старый: GetCrashField20 -> GetValue
+    // 0x00476AC0 IDA/BN: dword [this+0x0C] == 3 (port S119.field_C).
+    // Proof-backed raw read; no new RE member/layout change. No RE call sites.
+    bool IsMissionStateActive(void);
     // 0x00476AA0 void __thiscall
     void SetActiveFlag(void);
     // 0x00476AB0 void __thiscall

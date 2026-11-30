@@ -19,4 +19,4 @@
 
 ## Объявлены в .h, но не определены
 
-- `ResetMatching()` (0x0044AFB0)
+- `ResetMatching()` (0x0044AFB0) — stale port alias; IDA/BN call this `SpriteS3::ResetMissionData`, which is implemented in `gta2/Engine/SpriteS3`.

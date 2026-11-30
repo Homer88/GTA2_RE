@@ -116,3 +116,22 @@ int CarEngines::TrafficLigthStruct(void){
 int CarEngines::S97(void){
         return 0;
     }
+
+// IDA 0x433040 / BN: thunk `jmp CarEngines::FreeResources`; IDA void return
+// preserved (BN pseudo char discarded). Delegates to the already present stub;
+// no layout/signature change and no RE call sites.
+void CarEngines::FreeResources_00433040(void){
+    this->FreeResources();
+}
+
+// IDA 0x45AB90: CarEngines::FreeResources(this); if ((a2 & 1) != 0) free(this); return this.
+// BN: call j_CarEngines::FreeResources, test arg_4 & 1, call j__free, mov eax, saved this.
+// Delegates to the already RE-proven FreeResources_00433040(); IDA pointer return is kept as int.
+// Include at EOF so existing line numbers stay stable; no RE call sites.
+#include <cstdlib>
+int CarEngines::_CarEngines(char a2){
+    FreeResources_00433040();
+    if (a2 & 1)
+        free(this);
+    return (int)this;
+}

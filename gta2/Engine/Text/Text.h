@@ -13,6 +13,9 @@ public:
 	void Load();
 	void LoadGCI();
 	void* Bsearch(const void* pKey);
+    // 0x004C23A0 IDA/BN: thunk `jmp Text::Bsearch_004C2120`; void* -> void*.
+    // Delegates to the already RE-backed Bsearch(); no RE call sites.
+    void* Bsearch_004C23A0(const void* pKey);
 	wchar_t* ConvertWordsToBig(wchar_t* str);
 	wchar_t ConvertToUpper(wchar_t str);
     bool  LanguageJapan();	

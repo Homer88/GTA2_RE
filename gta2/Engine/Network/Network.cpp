@@ -3,6 +3,7 @@
 //#include <dplay.h>   // Основной заголовок DirectPlay
 //#include <dplobby.h> // Заголовок для работы с лобби
 #include "../../Engine/MapGm/MapGm.h"
+#include "../../Game/Player/Player.h"
 #include "Network.h"
 #include <cstring>
 
@@ -182,6 +183,28 @@ int Network::RemovePlayerByName(void){
 int Network::GetIndex(void){
         return this->Index;
     }
+
+// IDA 0x409A30: int __thiscall sub_409A30(void *this, int a2)
+// { result = a2; *((_DWORD *)this + 469) = a2; return result; }
+// BN name: Network::SetCurrentPlayerIndex; mov dword [ecx+0x754], eax.
+// Port: 469*4 = 0x754, inside the accepted Network 0x105C skeleton.
+// IDA int return preserved; BN void. No RE call sites.
+int Network::SetCurrentPlayerIndex(int value){
+    *(int*)((char*)this + 0x754) = value;
+    return value;
+}
+
+// IDA 0x434B60: bool __thiscall sub_434B60(Player **this, Ped *a2)
+// { v2 = *this; return v2 && Player::GetPed(v2) == a2; }
+// BN name: Network::IsOwnedByPlayer; mov ecx,[ecx]; test ecx,ecx;
+// call Player::GetPed; cmp eax,[esp+4]; al=1 on match.
+// Port: `this` is the Player** slot; delegates to proof-backed
+// Player::GetPed (MainPed field-name impl at 0x41D020). No RE call sites.
+bool Network::IsOwnedByPlayer(Ped* ped){
+    Player** slot = (Player**)this;
+    Player* player = *slot;
+    return player != nullptr && player->GetPed() == ped;
+}
 
 
     // 0x00409C50
@@ -546,4 +569,43 @@ int Network::SetCarSlotUsed(void){
 bool Network::ComparePlayerId(const void* a1, const void* a2) {
     if (!a1 || !a2) return false;
     return std::memcmp(a1, a2, 16u) == 0;
+}
+
+// 0x00409F20
+
+
+// IDA 0x409F20: int __thiscall sub_409F20(_DWORD *this) { return this[370]; }.
+// BN: mov eax, dword [ecx+0x5C8]; retn. Port cross-check: Network.field_5C8 at
+// +0x5C8. Kept inside the already accepted 0x105C skeleton; no layout change,
+// no new RE member, int return preserved; no RE call sites.
+int Network::GetField0x5C8(void){
+    return *(int*)((char*)this + 0x5C8);
+}
+
+// IDA 0x482050: int __thiscall Network::ResetPlayersAndSaveSlots(Network *this)
+// { result=0; this->Player=0; this->field_1C=0; memset(&this->SaveSlot,0,24);
+//   *(DWORD*)&this->field_20=0; *(WORD*)&this->field_24=0; return result; }
+// BN: mov dword [edx],0; mov dword [edx+0x1C],0; lea edi,[edx+4];
+// mov ecx,6; rep stosd; mov dword [edx+0x20],eax; mov word [edx+0x24],ax.
+// Port cross-check: Network.Player_ +0, field_1C +0x1C, the 24-byte
+// SaveSlot region +4..+0x1B, field_20 +0x20, field_24 +0x24 inside the
+// accepted 0x105C skeleton. No layout change; no RE call sites.
+int Network::ResetPlayersAndSaveSlots(void){
+    char* base = (char*)this;
+    *(int*)(base + 0x0) = 0;
+    *(int*)(base + 0x1C) = 0;
+    std::memset(base + 0x4, 0, 24u);
+    *(int*)(base + 0x20) = 0;
+    *(short*)(base + 0x24) = 0;
+    return 0;
+}
+
+// IDA 0x4820C0: Network *__thiscall Network::ResetAndReturn(Network *this)
+// { Network::ResetPlayersAndSaveSlots(this); return this; }
+// BN: push esi; mov esi,ecx; call Network::ResetPlayersAndSaveSlots;
+// mov eax,esi; pop esi; retn. Delegates to the just-proven field-clearing method.
+// No RE call sites; IDA pointer return restored as Network*.
+Network* Network::ResetAndReturn(void){
+    this->ResetPlayersAndSaveSlots();
+    return this;
 }

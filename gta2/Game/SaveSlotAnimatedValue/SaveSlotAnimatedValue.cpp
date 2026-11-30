@@ -53,6 +53,15 @@ int SaveSlotAnimatedValue::ValueGet(void){
     return (int)this;
 }
 
+// IDA 0x4B7570: return (PlayerStats *)&this->PlayerStats1.
+// BN: lea eax, dword [ecx+0x38]; retn (BN labels the return type SaveSlotAnimatedValue*,
+// IDA labels it PlayerStats*; both describe the same +0x38 field address).
+// Port cross-check: struct PlayerStats.PlayerStats1 at +0x38. RE keeps no new member;
+// pointer return is preserved as the class's legacy int convention. No RE call sites.
+int SaveSlotAnimatedValue::SaveSlotAnimatedValueGetValue(void){
+    return (int)((char*)this + 0x38);
+}
+
 
     // 0x004B85B0
 

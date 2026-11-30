@@ -1,14 +1,14 @@
 # GarageInfo
 
 - **Место**: `gta2/Game/GarageInfo/`
-- **Файлы**: `.cpp` 110 строк, `.h` 44 строки
+- **Файлы**: `.cpp` 118 строк, `.h` 46 строк
 - **Раскладка**: IDA `FindFreeCarGenerator` / BN disasm / port подтверждают 4 слота `S166/S167` со страйдом `0xC`. Метод использует только уже подтверждённые геттеры/сеттер; живых call-site в RE нет.
-- **Методов**: 15 (включая IDA-сигнатурные перегрузки `FindFreeCarGenerator(int)` и `AddGeneratorValue(int, int)`)
-- **Полностью реализовано**: 6
+- **Методов**: 16 (включая IDA-сигнатурные перегрузки `FindFreeCarGenerator(int)`, `AddGeneratorValue(int, int)` и `RemoveGenerator(int)`)
+- **Полностью реализовано**: 7
 - **Частично (TODO/незавершено)**: 0
 - **Заглушки**: 5
 - **Объявлено, но не определено**: 3
-- **Реализация в целом: ~40%** (полные + 0.5*частичные)
+- **Реализация в целом: ~44%** (полные + 0.5*частичные)
 
 ## Реализованные IDA/port-backed методы
 
@@ -20,6 +20,7 @@
 | `UpdateCarGen()` | 17 | 0x004C6290 | Декремент `field_0` при `>= 0`; при `-1` обнуляет `field_4`. |
 | `FindFreeCarGenerator(int)` | 86 | 0x004C9310 | Ищет среди 4 слотов (`0xC`) первый с `field_0 < 0 && field_4 == 0`, пишет `field_0 = a2 * 30`, возвращает индекс или `-1`. Smoke `10/10`. |
 | `AddGeneratorValue(int, int)` | 108 | 0x004C93F0 | `S167[index].field_0 (+0) += value` через `AddValue` (`0x4C7180`), страйд `0xC`; legacy no-arg не тронут. |
+| `RemoveGenerator(int)` | 117 | 0x004C93D0 | `CarGeneratorReset(&S167[index])`: BN `lea ecx,[ecx+arg*12]`, `field_0 (+0) = -1`; legacy no-arg не тронут. |
 
 ## Заглушки (мини-тела / return-заглушки)
 
@@ -36,5 +37,5 @@
 ## Объявлены в .h, но не определены
 
 - `FindFreeGenerator()` (0x004C9360)
-- `RemoveGenerator()` (0x004C93D0)
+- `RemoveGenerator()` (0x004C93D0, legacy no-arg без определения; `RemoveGenerator(int)` реализована)
 - `AddGeneratorValue()` (0x004C93F0, legacy no-arg без определения; `AddGeneratorValue(int, int)` реализована)

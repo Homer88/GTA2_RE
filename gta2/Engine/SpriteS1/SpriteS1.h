@@ -3,6 +3,8 @@
 #define __SPRITES1_H_
 #include "../CarTransforms/CarTransforms.h"
 
+class GameObject;
+
 class SpriteS1{
     public:
         CarTransforms ArrayCarTransforms[5031];
@@ -26,13 +28,17 @@ class SpriteS1{
     void SetTypeAndSprite(int arg0);
     // 0x00416B40 IDA/BN/port: return dword [this+0x30] (SpriteS1 head +4, CarTransforms.sprite_type +0x2C).
     int getSpriteType(void);
+    // 0x00446950 IDA/BN: bool IsSpriteTypeBig(); return sprite_type(+0x30) > 1.
+    bool IsSpriteTypeBig(void);
     // 0x0041C1F0 IDA/BN/port: short at [this+0x24] (ArrayCarTransforms[0].Remap).
     int GetColorCar(void);
     // 0x0041CFF0
     int FindFirstElement(void);
     // 0x00420700 IDA/BN: dword [this+0x34] = 2 (ArrayCarTransforms[0].NextElementCarTrans).
     int SetTo2(void);
-    // 0x004207B0
+    // 0x004207B0 IDA/BN: String_ParseLine copies *arg2 -> this+0x14, *arg3 -> this+0x18.
+    // Port: CarTransforms.PositionX/PositionY at +0x10/+0x14, head +4 => +0x14/+0x18. No RE call sites.
+    int SetPositionFromString(int* pos);
     int SetPositionFromString(void);
     // 0x00421000
     int RemoveFirstElement(void);
@@ -42,8 +48,20 @@ class SpriteS1{
     int SetPositionXY(void);
     // 0x00482A30
     int SetS63(void);
+    // 0x00482A30 IDA/BN/port: EventHandler *SetS63(SpriteS1*, EventHandler*)
+    // writes ArrayCarTransforms[0].GameObject (RE +8), returns arg.
+    // Pointer arg/return kept as 4-byte int; legacy no-arg stub retained.
+    int SetS63(int a2);
+    // 0x004B99F0 IDA/BN/port: SpriteS3 *ResetState(SpriteS1*); clears
+    // S39_Arr48[3].field_C, field_34 byte 1, and CarTransforms[1].NextElement.
+    // IDA pointer return kept as legacy int; no RE call sites.
+    int ResetState(void);
     // 0x00482A40
     int SpriteS1SetCollision(void);
+    // 0x00482A40 IDA/BN: SpriteS3 *SetCollision(SpriteS1*, a2, a3, a4)
+    // = SpriteS1SetLinks(ArrayCarTransforms[0].SpriteS3, a2, a3, a4),
+    // then return ResetState(this). Pointer args/return kept as 4-byte int.
+    int SpriteS1SetCollision(int a2, int a3, int a4);
     // 0x0048A8D0 IDA/BN/port: FirstArrayCarTransforms (+0) -> FirstCarTransforms. RE field-name impl.
     int IsNotEmpty(void);
     // 0x0048E060
@@ -68,6 +86,9 @@ class SpriteS1{
     int IsOnSpecialTile(void);
     // 0x004BABB0
     int SpriteS1IsObjectType(void);
+    // 0x004BABB0 IDA: bool __thiscall SpriteS1::IsObjectType(SpriteS1*, int).
+    // BN/port: is_object() && GameObject.field_18 (+0x18) == a2 => RE +8/+0x18. Legacy no-arg stub kept.
+    int IsObjectType(int a2);
     // 0x004BABE0
     int SpriteS1SetPaletteRemap(void);
     // 0x004BAC10
@@ -100,6 +121,18 @@ class SpriteS1{
     void GetDamageType();
     // 0x004BA210: SpriteS1::GetSpriteFlags
     void GetSpriteFlags();
+    // 0x004337D0 IDA/BN/port: result = a2 | (8*a3); CarTransforms.field_28 = result (RE +0x2C).
+    char SetFlags(char a2, char a3);
+    // 0x004337F0 IDA/BN/port: byte [this+0x2C] |= 4 (CarTransforms.field_28).
+    void SetFlag();
+    // 0x00433800 IDA/BN/port: byte [this+0x2C] &= 0xFB (CarTransforms.field_28).
+    void ClearFlag();
+    // 0x00446940 IDA/BN/port: CarTransforms.sprite_type (+0x2C) == a2 => RE +0x30.
+    int CheckSpriteType(int a2);
+    // 0x00488200 IDA/BN/port: byte [this+0x2C] = a2 (CarTransforms.field_28).
+    void SetSpriteFlag2C(char a2);
+    // 0x00492180 IDA/BN/port: CarTransforms.GameObject_ (+4) => RE +8.
+    void SetGameObject(GameObject* pS51);
     // 0x004BA2B0 IDA/BN: int SetAttachedSprite(int a2); dword [ecx+0x1C] = a2.
     // Port: SpriteS1 head +4, CarTransforms.spriteId +0x1C => RE +0x20. Legacy no-arg kept.
     void SetAttachedSprite();

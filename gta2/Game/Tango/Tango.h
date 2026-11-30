@@ -28,6 +28,10 @@ class Tango{
     int Reset(void);
     // 0x0045B430 IDA: Tango* S130(void); pointer return preserved as int.
     int S130(void);
+    // 0x0041E0D0 IDA: Tango* ScaleMultiply(Tango*, int*):
+    // field = (field * (__int64)*a2) >> 14; return this.
+    // BN label Car::ScaleMultiply is stale; arithmetic and port Tango.field +0 match.
+    Tango* ScaleMultiply(int* a2);
 };
 
 static_assert(sizeof(Tango) == 0x28, "Tango layout must match IDA/BN/port");

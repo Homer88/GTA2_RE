@@ -56,6 +56,18 @@ void DMAudio::SetCDVol(char CDvol)
 	this->_CDvol = CDvol;
 }
 
+// 0x00410630
+// IDA: unsigned __int8 __thiscall DMAudio::GetCDVol(DMAudio *this)
+//       { return gAudioManager.CDVol; }.
+// BN: mov ecx, gAudioManager; jmp AudioManager::GetCDVol. Inner 0x416610:
+// mov al, byte [ecx+0x25]; retn. Port cross-check: AudioManager.CDVol at +0x25.
+// Proof-backed raw read; no new field/layout change, return type preserved,
+// no live RE call sites.
+unsigned char DMAudio::GetCDVol(void)
+{
+	return *(unsigned char*)((char*)gAudioManager + 0x25);
+}
+
 void DMAudio::SetSFXVol(char SFXVol)
 {
 	this->_SFXVol = SFXVol;

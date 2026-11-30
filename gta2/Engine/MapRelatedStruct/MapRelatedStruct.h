@@ -80,6 +80,9 @@ struct S202 {
     // IDA 0x41F980 SpriteS1::Car::EncodePositionValue: *arg1 = arg2 << 0xE
     void EncodePositionValue(int value) { field_0 = value << 14; }
     static void sub_41F980(S202* p, int value);
+    // 0x0041F9E0 IDA/BN: int GetFieldValue(void) { return field_0 >> 14; }.
+    // BN: dword [ecx] + sar 0xE; port/RE S202.field_0 at +0. No RE call sites.
+    int GetFieldValue(void);
    // static void* sub_401B20(S202*, SpriteS1*, PublicTransport*);
 };
 

@@ -1,4 +1,5 @@
 #include "SpriteS1.h"
+#include "../SpriteS3/SpriteS3.h"
 #include <cstddef>
 SpriteS1* gSpriteS1;
 
@@ -103,6 +104,14 @@ int SpriteS1::getSpriteType(void){
     return *(int*)((char*)this + 0x30);
 }
 
+// IDA 0x446950: bool __thiscall IsSpriteTypeBig(SpriteS1 *this)
+// { return this->ArrayCarTransforms[0].sprite_type > 1; }
+// BN: cmp dword [ecx+0x30], 1; setg al; retn. Same sprite_type field as getSpriteType(+0x30).
+// No RE call sites; bool return preserved.
+bool SpriteS1::IsSpriteTypeBig(void){
+    return *(int*)((char*)this + 0x30) > 1;
+}
+
 
     // 0x0041C1F0
 
@@ -135,6 +144,19 @@ int SpriteS1::SetTo2(void){
 
 
     // 0x004207B0
+
+
+// IDA 0x4207B0: String_ParseLine(a2, &this->field_10, &this->field_14); return a2.
+// BN: lea eax,[ecx+0x18]; push eax; lea ecx2,[ecx+0x14]; push ecx2; mov ecx,esi; call String_ParseLine.
+// Port: SpriteS1 head +4, CarTransforms.PositionX +0x10, PositionY +0x14 => RE +0x14/+0x18.
+// IDA pointer return preserved as int; legacy no-arg stub kept. No RE call sites.
+int SpriteS1::SetPositionFromString(int* pos){
+    int* srcX = (int*)pos;
+    int* srcY = (int*)pos + 1;
+    *(int*)((char*)this + 0x14) = *srcX;
+    *(int*)((char*)this + 0x18) = *srcY;
+    return (int)pos;
+}
 
 
 int SpriteS1::SetPositionFromString(void){
@@ -173,6 +195,40 @@ int SpriteS1::SetS63(void){
         return 0;
     }
 
+// IDA 0x482A30: EventHandler *__thiscall SpriteS1::SetS63(SpriteS1 *this,
+// EventHandler *a2) { this->ArrayCarTransforms[0].GameObject = (GameObject*)a2;
+// return a2; }
+// BN: mov eax, [esp+4]; mov [ecx+8], eax; retn 4.
+// Port: SpriteS1 head +4 (FirstElement) + CarTransforms.GameObject_ +4 => +8.
+// IDA pointer arg/return kept as 4-byte int; legacy no-arg stub retained.
+// No RE call sites.
+int SpriteS1::SetS63(int a2){
+        *(int*)((char*)this + 8) = a2;
+        return a2;
+    }
+
+// IDA 0x4B99F0: SpriteS3 *__thiscall SpriteS1::ResetState(SpriteS1 *this)
+// { pSpriteS3 = ArrayCarTransforms[0].SpriteS3;
+//   BYTE1(ArrayCarTransforms[0].field_34) = -1;
+//   if (pSpriteS3) LOBYTE(pSpriteS3->S39_Arr48[3].field_C) = 0;
+//   pNext = ArrayCarTransforms[0].NextArrayCarTransforms;
+//   if (pNext) LOBYTE(pNext[1].NextElement) = 0; return pSpriteS3; }
+// BN: mov eax,[ecx+0xc]; mov byte [ecx+0x39],0xff; mov byte [eax+0x48],0;
+// mov ecx,[ecx+4]; mov byte [ecx+0x48],0.
+// Port: SpriteS1 head +4 + CarTransforms.SpriteS3_ (+8) => +0xC;
+// head +4 + field_34 (+0x34) byte1 => +0x39; S39 stride 0x14 gives [3].field_C +0x48;
+// stale IDA `NextArrayCarTransforms` maps to port CarTransforms.SpriteS1_ (+0 => RE +4),
+// and CarTransforms stride 0x3C + NextElement (+0xC) => +0x48.
+// IDA pointer return kept as 4-byte int; no RE call sites.
+int SpriteS1::ResetState(void){
+    int pSpriteS3 = *(int*)((char*)this + 0xC);
+    *(char*)((char*)this + 0x39) = -1;
+    if (pSpriteS3) *(char*)((char*)pSpriteS3 + 0x48) = 0;
+    int pNext = *(int*)((char*)this + 4);
+    if (pNext) *(char*)((char*)pNext + 0x48) = 0;
+    return pSpriteS3;
+}
+
 
     // 0x00482A40
 
@@ -180,6 +236,21 @@ int SpriteS1::SetS63(void){
 int SpriteS1::SpriteS1SetCollision(void){
         return 0;
     }
+
+// IDA 0x482A40 (sub_482A40): SpriteS3 *__thiscall SetCollision(SpriteS1 *this,
+// SpriteS1 *a2, SpriteS3 *a3, EventHandler *a4)
+// { SpriteS1SetLinks(this->ArrayCarTransforms[0].SpriteS3, a2, a3, a4);
+//   return ResetState(this); }
+// BN: mov ecx,[esi+0xc]; call SpriteS1::SpriteS1SetLinks; mov ecx,esi;
+// call Sprite::SpriteS1::ResetState; retn 0xC.
+// Port: head +4 + CarTransforms.SpriteS3_ +8 => +0xC. Delegates to the
+// proof-backed SpriteS3::SpriteS1SetLinks and SpriteS1::ResetState.
+// Pointer args/return kept as 4-byte int; legacy no-arg stub retained.
+// No RE call sites.
+int SpriteS1::SpriteS1SetCollision(int a2, int a3, int a4){
+    ((SpriteS3*)*(int*)((char*)this + 0xC))->SpriteS1SetLinks(a2, a3, a4);
+    return this->ResetState();
+}
 
 
     // 0x0048A8D0
@@ -282,6 +353,17 @@ int SpriteS1::SpriteS1IsObjectType(void){
     }
 
 
+// IDA 0x4BABB0 / BN disasm: is_object() && dword [dword [ecx+8]+0x18] == a2.
+// Port cross-check: SpriteS1 head +4 + CarTransforms.GameObject_ +4 => RE +8;
+// GameObject.field_18 at +0x18. bool/char return preserved as int; no RE call sites.
+int SpriteS1::IsObjectType(int a2){
+    if (!this->is_object())
+        return 0;
+    void* pGameObject = *(void**)((char*)this + 8);
+    return *(int*)((char*)pGameObject + 0x18) == a2;
+}
+
+
     // 0x004BABE0
 
 
@@ -343,4 +425,49 @@ int SpriteS1::UpdateSpawn(void){
 int SpriteS1::SetAttachedSprite(int a2){
     *(int*)((char*)this + 0x20) = a2;
     return a2;
+}
+
+// IDA 0x4337F0 / BN disasm: byte [ecx+0x2C] |= 4.
+// Port cross-check: SpriteS1 head +4, CarTransforms.field_28 +0x28 => RE +0x2C.
+// No RE call sites; IDA void signature preserved.
+void SpriteS1::SetFlag(){
+    *(unsigned char*)((char*)this + 0x2C) |= 4;
+}
+
+// IDA 0x433800 / BN disasm: byte [ecx+0x2C] &= 0xFB.
+// Port cross-check: SpriteS1 head +4, CarTransforms.field_28 +0x28 => RE +0x2C.
+// No RE call sites; IDA void signature preserved.
+void SpriteS1::ClearFlag(){
+    *(unsigned char*)((char*)this + 0x2C) &= (unsigned char)~4;
+}
+
+// IDA 0x446940 / BN: dword [ecx+0x30] == arg_4 (sete al).
+// Port cross-check: SpriteS1 head +4, CarTransforms.sprite_type +0x2C => RE +0x30.
+// IDA bool return kept as int; no RE call sites.
+int SpriteS1::CheckSpriteType(int a2){
+    return *(int*)((char*)this + 0x30) == a2;
+}
+
+// IDA 0x488200 / BN: byte [ecx+0x2C] = arg_4.
+// Port cross-check: SpriteS1 head +4, CarTransforms.field_28 +0x28 => RE +0x2C.
+// No RE call sites; IDA void signature preserved.
+void SpriteS1::SetSpriteFlag2C(char a2){
+    *(unsigned char*)((char*)this + 0x2C) = (unsigned char)a2;
+}
+
+// IDA 0x4337D0: result = a2 | (8 * a3); ArrayCarTransforms[0].field_28 = result; return result.
+// BN: shl al, 3; or al, dl; mov byte [ecx+0x2C], al; AL keeps the computed char return.
+// Port cross-check: SpriteS1 head +4, CarTransforms.field_28 +0x28 => RE +0x2C.
+// Delegates to the already RE-proven SetSpriteFlag2C(char); no RE call sites.
+char SpriteS1::SetFlags(char a2, char a3){
+    char result = (char)((unsigned char)a2 | ((unsigned char)a3 << 3));
+    SetSpriteFlag2C(result);
+    return result;
+}
+
+// IDA 0x492180 / BN: dword [ecx+8] = arg_4.
+// Port cross-check: SpriteS1 head +4, CarTransforms.GameObject_ +4 => RE +8.
+// No RE call sites; IDA void signature preserved.
+void SpriteS1::SetGameObject(GameObject* pS51){
+    *(GameObject**)((char*)this + 8) = pS51;
 }

@@ -39,7 +39,27 @@ int SpawnPoint::GetInUse(void){
     // 0x00403BE0
 
 
+// IDA 0x403BE0 / BN SpawnPoint::UpdateAll: resets S169 state, calls
+// Ped::ResetToDefaults on Ped_ (+0x2C) and each Ped_Arr9[0..8] (+4),
+// clears pointers/flags. Raw writes inside accepted S169/SpawnPoint 0x44 skeleton;
+// no layout change; no RE call sites.
 int SpawnPoint::UpdateAll(void){
+        char* b = (char*)this;
+        b[0x40] = 0;
+        *(int*)(b + 0x38) = 2;
+        *(int*)(b + 0x30) = 0;
+        b[0x36] = 0;
+        b[0x34] = 0;
+        if (this->Ped_) this->Ped_->ResetToDefaults();
+        this->Ped_ = nullptr;
+        b[0] = 1;
+        b[1] = 0;
+        b[0x34] = 0;
+        b[0x35] = 0;
+        for (int i = 0; i < 9; ++i) {
+            if (this->Ped_Arr9[i]) this->Ped_Arr9[i]->ResetToDefaults();
+            this->Ped_Arr9[i] = nullptr;
+        }
         return 0;
     }
 

@@ -33,6 +33,10 @@ class CarDoor{
     int SetPedInDoor(void);
     // 0x00421380 IDA/BN/port: PedInDoor = pPed; return pPed. Legacy stub kept.
     Ped* SetPedInDoor(Ped* pPed);
+    // 0x00421350 IDA/BN/port: dword [ecx+4] (CarDoor.doorState). No RE call sites.
+    int GetField4(void);
+    // 0x004341B0 IDA/BN/port: dword [ecx+8] (CarDoor.PedInDoor). No RE call sites.
+    int GetPedInDoor(void);
     // 0x00421390 void __fastcall
     void HornOn(int param_1);  // (gm) старый: GetTurrel -> HornOn
     // 0x00421A00

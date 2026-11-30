@@ -313,6 +313,15 @@ Player* Car::GetPlayer(){
     if (!this->Driver) return NULL;
     return this->Driver->isPlayer;
 }
+
+// IDA 0x421DF0: Player = this->Player; return Player && Player->State == Driving.
+// BN: mov ecx, dword [ecx+0x58]; test; jmp Player::IsPlayerDriving; tail 0x421290
+// reads dword [ecx+0x98] == 6. Port: Car.Player_ +0x58; Player.State +0x98.
+// RE Car has no named +0x58 member; proof-backed raw read, no layout change.
+bool Car::IsPlayerDriving(){
+        Player* player = *(Player**)((char*)this + 0x58);
+        return player != NULL && player->State == 6;
+    }
 void Car::SetSound( int a2)
 {
     this->currentUpgradeSound = a2;
@@ -505,6 +514,26 @@ void Car::SetLocksDoor3() {
     if (this->locksDoor != 4) this->locksDoor = 3;
 }
 
+// IDA 0x411930 / BN disasm: mov ax, word [esp+4]; test word [ecx+0x78], ax;
+// setne al; retn 0x4. Port field name is Car.PhysicsBitmask (port struct has one
+// CarDoor instead of IDA's four, which accounts for the +0x30 offset shift).
+// RE uses the same field-name accessor as SetCarFlag/ClearFlag; bool -> int preserved.
+int Car::GetCarFlags(unsigned short a2){
+    return (this->PhysicsBitmask & (short)a2) != 0 ? 1 : 0;
+}
+
+// 0x425770 IDA/BN: push 0x400; call Car::GetCarFlags; retn.
+int Car::CheckCarFlag_0x400(void){ return this->GetCarFlags(0x400); }
+
+// 0x425780 IDA/BN: push 0x1000; call Car::GetCarFlags; retn.
+int Car::CheckCarFlag_0x1000(void){ return this->GetCarFlags(0x1000); }
+
+// 0x414F60 IDA/BN: push 0x100; call Car::GetCarFlags; retn.
+int Car::TestCarFlag_0x100(void){ return this->GetCarFlags(0x100); }
+
+// 0x414F70 IDA/BN: push 0x2000; call Car::GetCarFlags; retn.
+int Car::TestCarFlag_0x2000(void){ return this->GetCarFlags(0x2000); }
+
 // 0x00421890 IDA/BN Car::SetCarFlag: PhysicsBitmask |= arg. RE field-name impl.
 void Car::SetCarFlag(short flag) {
     this->PhysicsBitmask = (short)(this->PhysicsBitmask | flag);
@@ -529,6 +558,11 @@ void Car::ClearFlag200() { this->ClearFlag((short)0x200); }
 
 // 0x00476310 IDA/BN Car::ClearFlag400: ClearFlag(0x400).
 void Car::ClearFlag400() { this->ClearFlag((short)0x400); }
+
+// IDA 0x49EFD0 names this Player::GetWeaponType2; BN: call Car::ClearFlag(0x2000).
+// Reuse the existing field-name ClearFlag implementation; no new offset/signature.
+// No RE call sites; legacy void ClearFlag2000() kept.
+void Car::ClearFlag2000() { this->ClearFlag((short)0x2000); }
 
 // 0x004218A0 IDA/BN Car::SetTankFlag: SetCarFlag(8).
 void Car::SetTankFlag() { this->SetCarFlag((short)8); }
@@ -583,4 +617,284 @@ void Car::SetBrakingOn() {
 // 0x0042ABA0 IDA/BN Car::SetBrakingOff: field_AD=-1. RE field-name impl.
 void Car::SetBrakingOff() {
     this->field_AD = (char)-1;
+}
+
+// 0x0044A3E0 IDA/BN Car::MarkCarInUse: SetCarFlag(2).
+void Car::MarkCarInUse() { this->SetCarFlag((short)2); }
+
+// 0x00476230 IDA/BN Car::ApplyDamageFlag2: ClearFlag(2).
+void Car::ApplyDamageFlag2() { this->ClearFlag((short)2); }
+
+// 0x00476270 IDA/BN Car::SetTrailerFlag: SetCarFlag(0x10).
+void Car::SetTrailerFlag() { this->SetCarFlag((short)0x10); }
+
+// 0x004762E0 IDA/BN Car::jam_accelerator: SetCarFlag(0x1000).
+// IDA void; BN char return discarded; no RE call sites.
+void Car::jam_accelerator() { this->SetCarFlag((short)0x1000); }
+
+// 0x00476350 IDA/BN Car::unjam_accelerator: ClearFlag(0x1000).
+// IDA int return is uninitialized; BN char return discarded; no RE call sites.
+void Car::unjam_accelerator() { this->ClearFlag((short)0x1000); }
+
+// IDA 0x421720: TrailerCtrl && TrailerCtrl->Car1 == this.
+// BN: mov eax, dword [ecx+0x64]; cmp dword [eax+0xC], ecx. IDA calls the +0xC
+// field Car1; the port and RE Trailer struct name it field_C. Car.TrailerCtrl is
+// port +0x34 (IDA +0x64 shifted by the four-vs-one CarDoor difference).
+// Uses the existing ColorRGBA::Trailer field-name layout; bool return preserved.
+bool Car::IsAttached(void){
+    ColorRGBA::Trailer* pTrailer = (ColorRGBA::Trailer*)this->TrailerCtrl;
+    return pTrailer != nullptr && pTrailer->field_C == (int)(uintptr_t)this;
+}
+
+// IDA 0x41F880 / BN: mov al, byte [ecx+0x84] (RE Car.CarType), mov ecx, [gStyle],
+// push eax, call Style::GetCarModel, mov al, byte [eax], retn.
+// Delegates to the already RE-proven Style::GetCarModel(); char return preserved.
+// No RE call sites. Include placed at EOF so existing line numbers stay stable.
+#include "../Passenger/Passenger.h"
+#include "../../Engine/Style/Style.h"
+char Car::GetPassengerCount(){
+    return *(char*)gStyle->GetCarModel((unsigned char)this->CarType);
+}
+
+// IDA 0x421D80: return LOBYTE(this->CarSprite->ArrayCarTransforms[0].field_34) != 0.
+// BN: mov ecx, dword [ecx+0x50] (RE Car.SpriteCar); jmp SpriteS1::IsVisible.
+// SpriteS1::IsVisible (BN 0x4207D0): mov al, byte [ecx+0x38]; test al, al; setne al.
+// Port: SpriteS1 head +4 + CarTransforms.field_34 +0x34 => RE +0x38. No RE call sites.
+bool Car::IsSpriteActive(){
+    return (*(unsigned char*)((char*)this->SpriteCar + 0x38) != 0);
+}
+
+// IDA 0x4118C0: bool __thiscall Car::IsEngineOn(Car *this)
+// { return this->engineState == ENGINE_ON; }
+// BN: cmp dword [ecx+0x9C], 3; sete al; retn.
+// RE has engineState commented in layout, so use a proof-backed raw read.
+// No RE call sites; bool return preserved.
+bool Car::IsEngineOn(){
+    return *(int*)((char*)this + 0x9C) == 3;
+}
+
+// IDA 0x447EB0: bool __thiscall Car::IsEngineWrecked(Car *this)
+// { return this->engineState == LIGHTS_ON_BUT_ENGINE_OFF_NO_FUEL; }
+// BN: cmp dword [ecx+0x9C], 7; sete al; retn.
+// Same proof-backed raw read as IsEngineOn; no RE call sites.
+bool Car::IsEngineWrecked(){
+    return *(int*)((char*)this + 0x9C) == 7;
+}
+
+// IDA 0x421830: bool __thiscall Car::HasPassengers(Car *this)
+// { return has_for_hire_lights(this) && this->Driver && IsEngineOn(this)
+//   && Passenger::Destructor((Passenger*)&this->Passenger); }
+// BN: call has_for_hire_lights; test eax,[esi+0x54]; call IsEngineOn;
+// lea ecx,[esi+0x4]; call Passenger::Destructor. Passenger is at Car+0x4 in
+// IDA/BN/port layout; RE has no Passenger field, so raw pointer is used.
+bool Car::HasPassengers(){
+    if (!this->has_for_hire_lights()) return false;
+    if (!this->Driver) return false;
+    if (!this->IsEngineOn()) return false;
+    return ((Passenger*)((char*)this + 0x4))->Destructor();
+}
+
+// IDA 0x4214F0: Driver = this->Driver; return Driver && !Ped::HasSearchType(Driver,
+// SEARCHTYPE_LINE_OF_SIGHT_PLAYER_ONLY). BN: dword [ecx+0x54] (Car.Driver with the
+// already documented +0x30 CarDoor-count shift), push 2, call Ped::HasSearchType, sete al.
+// Delegates to the already RE-proven Ped::HasSearchType(int); bool return preserved.
+bool Car::IsDriverActive(){
+    return this->Driver && !this->Driver->HasSearchType(2);
+}
+
+// IDA 0x4112A0: return (this->CarDoor[0].AnimationFrame[0] & 2) == 2.
+// BN: mov al, byte [ecx+0xC]; and al, 2; cmp al, 2; sete al.
+// Port: Car.CarDoor_ at +0xC and CarDoor.AnimationFrame[0] at +0. RE keeps its
+// current field set (no CarDoor member added), so this is a proof-backed raw read.
+bool Car::IsCarUsable(){
+    return (*(unsigned char*)((char*)this + 0x0C) & 2) == 2;
+}
+
+// IDA 0x414F20: pModel = Style::GetCarModelById(gStyle, this->CarType);
+// if (Car::IsCarUsable(pModel)) return 1; return Car::isEDSELFBI(this).
+// BN: dword [gStyle], byte [esi+0x84] (CarType), call Style::GetCarModelById,
+// mov ecx,eax, call Car::IsCarUsable, then call Car::isEDSELFBI.
+// Delegates to already RE-proven Style::GetCarModelById, IsCarUsable and isEDSELFBI.
+bool Car::IsEmergencyOrFbiCar(){
+    Car* pModel = reinterpret_cast<Car*>(gStyle->GetCarModelById((unsigned char)this->CarType));
+    if (pModel->IsCarUsable())
+        return true;
+    return this->isEDSELFBI();
+}
+
+// IDA 0x414F80: return Car::IsEmergencyOrFbiCar(this) && (this->sirenState & 4) != 0.
+// BN: call Car::IsEmergencyOrFbiCar; test al,al; test byte [esi+0xA4],4; setne al.
+// Port: Car.sirenState at +0x74; IDA +0xA4 = port +0x30 (documented CarDoor shift).
+// RE keeps the already proven field name sirenState; delegates to the newly proven
+// IsEmergencyOrFbiCar(); bool return preserved. No RE call sites.
+bool Car::IsSirenActive(){
+    return this->IsEmergencyOrFbiCar() && (this->sirenState & 4) != 0;
+}
+
+// IDA 0x4119F0: return this[184]; // Car.field_B8
+// BN: mov al, byte [ecx+0xB8]; retn. Port: Car.field_B8 is a char at +0xB8.
+// RE keeps the confirmed field name field_B8 (compressed layout offset differs).
+// char return preserved. No RE call sites.
+char Car::GetExcludedFlag(){
+    return this->field_B8;
+}
+
+// IDA 0x421640: (*(byte*)(Style::GetCarModelById(gStyle, this->CarType) + 12) & 0x10) == 0x10.
+// BN: byte [ecx+0x84] (CarType), mov ecx,[gStyle], call Style::GetCarModelById,
+// mov ecx,eax, jmp S372::IsTrailer; tail target reads byte [ecx+0xC], and al,0x10, sete al.
+// Port: Car.CarDoor_ at +0xC, CarDoor.AnimationFrame[0] at +0. RE keeps no CarDoor member;
+// this is a proof-backed raw read. Delegates to already proven Style::GetCarModelById;
+// bool return preserved. No RE call sites.
+bool Car::is_trailer(){
+    Car* pModel = reinterpret_cast<Car*>(gStyle->GetCarModelById((unsigned char)this->CarType));
+    return (*(unsigned char*)((char*)pModel + 0x0C) & 0x10) == 0x10;
+}
+
+// IDA 0x421660: (*(byte*)(Style::GetCarModelById(gStyle, this->CarType) + 12) & 4) == 4.
+// BN: byte [ecx+0x84] (CarType), mov ecx,[gStyle], call Style::GetCarModelById,
+// mov ecx,eax, jmp IsBus; tail target 0x41FEC0 reads byte [ecx+0xC], and al,4, sete al.
+// Port: Car.CarDoor_ at +0xC, CarDoor.AnimationFrame[0] at +0. RE keeps no CarDoor member;
+// this is a proof-backed raw read. Delegates to already proven Style::GetCarModelById;
+// bool return preserved. No RE call sites.
+bool Car::IsTruck(){
+    Car* pModel = reinterpret_cast<Car*>(gStyle->GetCarModelById((unsigned char)this->CarType));
+    return (*(unsigned char*)((char*)pModel + 0x0C) & 4) == 4;
+}
+
+// IDA 0x4216C0: (*(byte*)(Style::GetCarModelById(gStyle, this->CarType) + 12) & 0x20) == 0x20.
+// BN: byte [ecx+0x84] (CarType), mov ecx,[gStyle], call Style::GetCarModelById,
+// mov ecx,eax, jmp HasForHireLights; tail target 0x41FEE0 reads byte [ecx+0xC],
+// and al,0x20, cmp al,0x20, sete al.
+// Port: Car.CarDoor_ at +0xC, CarDoor.AnimationFrame[0] at +0. RE keeps no CarDoor member;
+// this is a proof-backed raw read. Delegates to already proven Style::GetCarModelById;
+// bool return preserved. No RE call sites.
+bool Car::has_for_hire_lights(){
+    Car* pModel = reinterpret_cast<Car*>(gStyle->GetCarModelById((unsigned char)this->CarType));
+    return (*(unsigned char*)((char*)pModel + 0x0C) & 0x20) == 0x20;
+}
+
+// IDA 0x4216A0: (*(byte*)(Style::GetCarModelById(gStyle, this->CarType) + 12) & 0x80) == 0x80.
+// BN: byte [ecx+0x84] (CarType), mov ecx,[gStyle], call Style::GetCarModelById,
+// mov ecx,eax, jmp S372::HasBusFlag; tail target 0x41FED0 reads byte [ecx+0xC],
+// and al,0x80, cmp al,0x80, sete al.
+// Port: Car.CarDoor_ at +0xC, CarDoor.AnimationFrame[0] at +0. RE keeps no CarDoor member;
+// this is a proof-backed raw read. Delegates to already proven Style::GetCarModelById;
+// IDA unsigned char return preserved. No RE call sites.
+unsigned char Car::IsBus(){
+    Car* pModel = reinterpret_cast<Car*>(gStyle->GetCarModelById((unsigned char)this->CarType));
+    return (*(unsigned char*)((char*)pModel + 0x0C) & 0x80) == 0x80;
+}
+
+// IDA 0x421700: (*(byte*)(Style::GetCarModelById(gStyle, this->CarType) + 13) & 2) == 2.
+// BN: byte [ecx+0x84] (CarType), mov ecx,[gStyle], call Style::GetCarModelById,
+// mov ecx,eax, jmp S372::IsTaxi; tail target 0x41FF10 reads byte [ecx+0xD],
+// and al,2, cmp al,2, sete al.
+// Port: Car.CarDoor_ at +0xC, CarDoor.AnimationFrame[1] at +0xD. RE keeps no CarDoor
+// member; this is a proof-backed raw read. Delegates to already proven
+// Style::GetCarModelById; bool return preserved. No RE call sites.
+bool Car::IsArmoured(){
+    Car* pModel = reinterpret_cast<Car*>(gStyle->GetCarModelById((unsigned char)this->CarType));
+    return (*(unsigned char*)((char*)pModel + 0x0D) & 2) == 2;
+}
+
+// IDA 0x421740: return !this->TrailerCtrl && Car::is_trailer(this).
+// BN: mov eax, dword [ecx+0x64]; test eax,eax; jne false; call Car::is_trailer;
+// test al,al; sete/setne; al=1 only when both conditions hold.
+// Port: Car.TrailerCtrl is the same named field (IDA +0x64; compressed RE layout).
+// Delegates to the already RE-proven is_trailer(); bool return preserved.
+// No RE call sites.
+bool Car::IsTrailer(){
+    return this->TrailerCtrl == 0 && this->is_trailer();
+}
+
+// IDA 0x421620: return IsCar((Car*)Style::GetCarModelById(gStyle, this->CarType)).
+// BN: byte [ecx+0x84] (CarType), mov ecx,[gStyle], call Style::GetCarModelById,
+// mov ecx,eax, jmp S372::IsCar; tail target 0x41FEA0 reads byte [ecx+0xC],
+// and al,8, cmp al,8, sete al.
+// Port: Car.CarDoor_ at +0xC, CarDoor.AnimationFrame[0] at +0. RE keeps no
+// CarDoor member; this is a proof-backed raw read. Delegates to already proven
+// Style::GetCarModelById; bool return preserved. No RE call sites.
+bool Car::IsCar(){
+    Car* pModel = reinterpret_cast<Car*>(gStyle->GetCarModelById((unsigned char)this->CarType));
+    return (*(unsigned char*)((char*)pModel + 0x0C) & 8) == 8;
+}
+
+// IDA 0x421760 (sub_421760): return !this->TrailerCtrl && Car::IsCar(this).
+// BN name Car::IsSoloCar: mov eax,dword [ecx+0x64]; test eax,eax;
+// call Car::IsCar; test al,al; al=1 only when both conditions hold.
+// Port: Car.TrailerCtrl is the same named field (IDA +0x64; compressed RE layout).
+// Delegates to the already RE-proven IsCar(); bool return preserved. No RE call sites.
+bool Car::IsSoloCar(){
+    return this->TrailerCtrl == 0 && this->IsCar();
+}
+
+// IDA 0x4216E0: return Car::CanDriverOverCars((Car*)Style::GetCarModelById(gStyle, this->CarType)).
+// BN: byte [ecx+0x84] (CarType), mov ecx,[gStyle], call Style::GetCarModelById,
+// mov ecx,eax, jmp S372::Car::CanDriverOverCars; tail 0x41FF00 reads byte [ecx+0xD],
+// and al,1, cmp al,1, sete al.
+// Port: Car.CarDoor_ at +0xC, CarDoor.AnimationFrame[1] at +0xD. RE keeps no
+// CarDoor member; this is a proof-backed raw read. Delegates to already proven
+// Style::GetCarModelById; bool return preserved. No RE call sites.
+bool Car::CanDriveOverCars(){
+    Car* pModel = reinterpret_cast<Car*>(gStyle->GetCarModelById((unsigned char)this->CarType));
+    return (*(unsigned char*)((char*)pModel + 0x0D) & 1) == 1;
+}
+
+// IDA 0x49EFE0: return Car::CanDriveOverCars(this) && (Car::isTank(this) || !Car::IsDriverActive(this)).
+// IDA shows an unused void *a2, but BN decompiles as Car::CanCarCollide() and the
+// disassembly has no stack-argument access: push esi / mov esi,ecx / three calls / retn.
+// All three delegates are already RE-proven; no new layout/field names are introduced.
+// bool return preserved; no RE call sites.
+bool Car::CanCarCollide(){
+    return this->CanDriveOverCars() && (this->isTank() || !this->IsDriverActive());
+}
+
+// IDA 0x421680: (*(byte*)(Style::GetCarModelById(gStyle, this->CarType) + 12) & 0x40) == 0x40.
+// IDA decompilation shows an unused Car *a2, but BN has no stack argument and
+// ends with a tail jump; the no-arg signature matches the binary.
+// BN: byte [ecx+0x84] (CarType), mov ecx,[gStyle], call Style::GetCarModelById,
+// mov ecx,eax, jmp IsTruck; tail 0x41FEF0 reads byte [ecx+0xC], and al,0x40, sete al.
+// Port: Car.CarDoor_ at +0xC, CarDoor.AnimationFrame[0] at +0. RE keeps no
+// CarDoor member; this is a proof-backed raw read. bool return preserved.
+// No RE call sites.
+bool Car::IsSport(){
+    Car* pModel = reinterpret_cast<Car*>(gStyle->GetCarModelById((unsigned char)this->CarType));
+    return (*(unsigned char*)((char*)pModel + 0x0C) & 0x40) == 0x40;
+}
+
+// IDA 0x4218C0: Car::SetCarFlag(this, 256).
+// BN: push 0x100; call Car::SetCarFlag; retn.
+// Delegates to the already RE-proven SetCarFlag(short); void return preserved.
+// No RE call sites.
+void Car::SetTankTurretFlag(){
+    this->SetCarFlag((short)0x100);
+}
+
+// IDA 0x4218D0: Car::SetCarFlag(this, 1024).
+// BN: push 0x400; call Car::SetCarFlag; retn.
+// Delegates to the already RE-proven SetCarFlag(short); void return preserved.
+// No RE call sites.
+void Car::SetTankArmourFlag(){
+    this->SetCarFlag((short)0x400);
+}
+
+// IDA 0x49EFC0: __int16 result; Car::SetCarFlag(this, 0x2000); return result.
+// BN: push 0x2000; call Car::SetCarFlag; retn; decompiled as void (IDA's
+// uninitialized __int16 result is a decompiler artifact).
+// Delegates to the already RE-proven SetCarFlag(short); no new layout/fields.
+// BN-void accepted for the legacy void signature; no RE call sites.
+void Car::SetCarCollisionFlag(){
+    this->SetCarFlag((short)0x2000);
+}
+
+// 0x00420B40
+
+
+// IDA 0x420B40: char __stdcall sub_420B40(int a1, int a2, int a3, int a4, int a5)
+// { return 1; }.
+// BN: mov al, 0x1; retn 0x14. The BN decompiler hides the five stack
+// arguments, but retn 0x14 and IDA confirm the typed __stdcall signature.
+// Pure constant return; no field access, no layout change, no RE call sites.
+char __stdcall Car::IsLightTypeAllowed(int a1, int a2, int a3, int a4, int a5){
+    return 1;
 }

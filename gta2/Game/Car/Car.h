@@ -2,6 +2,7 @@
 #ifndef ___CAR__H__
 #define ___CAR__H__
 #include "../../Engine/SpriteS1/SpriteS1.h"
+#include "../../Engine/ColorRGBA/ColorRGBA.h"
 
 
 
@@ -265,10 +266,77 @@ public:
     void DecrementHorn();
     void Repair() {};
     Player* GetPlayer();
+    // 0x00421DF0 IDA/BN: Car.Player(+0x58) && Player.State(+0x98)==6 (Driving).
+    // RE fields: raw pointer read; no layout change. bool-return preserved; no RE call sites.
+    bool IsPlayerDriving();
     //class Player* GetPlayer();
     // 0x004118B0 IDA/BN Car::GetDriver - RE field-name impl.
     Ped* GetDriver();
     int  GetCarModel();
+    // 0x0041F880 IDA/BN: char = *(byte*)Style::GetCarModel(gStyle, CarType).
+    // Delegates to the already RE-proven Style::GetCarModel(); no RE call sites.
+    char GetPassengerCount();
+    // 0x00421D80 IDA/BN: SpriteS1::IsVisible(SpriteCar) -> byte [sprite+0x38] != 0.
+    // Port: SpriteS1 head +4 + CarTransforms.field_34 +0x34 => +0x38. No RE call sites.
+    bool IsSpriteActive();
+    // 0x004118C0 IDA/BN: return engineState == ENGINE_ON (3).
+    // engineState field is commented in RE layout; proof-backed raw read at +0x9C.
+    bool IsEngineOn();
+    // 0x00447EB0 IDA/BN: return engineState == LIGHTS_ON_BUT_ENGINE_OFF_NO_FUEL (7).
+    // Proof-backed raw read at +0x9C; no layout change; no RE call sites.
+    bool IsEngineWrecked();
+    // 0x00421830 IDA/BN: has_for_hire_lights && Driver && IsEngineOn && Passenger::Destructor(&Passenger@+4).
+    // Passenger field not present in RE layout; proof-backed raw +4. No RE call sites.
+    bool HasPassengers();
+    // 0x004214F0 IDA/BN: Driver && !Ped::HasSearchType(Driver, 2).
+    // Delegates to the already RE-proven Ped::HasSearchType(int); no RE call sites.
+    bool IsDriverActive();
+    // 0x004112A0 IDA/BN/port: Car.CarDoor_.AnimationFrame[0] & 2 (RE +0x0C).
+    // No RE CarDoor member is added; raw read is backed by IDA+BN+port proof.
+    bool IsCarUsable();
+    // 0x00414F20 IDA/BN: IsCarUsable(Style::GetCarModelById(gStyle, CarType)) || isEDSELFBI().
+    // Delegates to already RE-proven methods; no RE call sites.
+    bool IsEmergencyOrFbiCar();
+    // 0x00414F80 IDA/BN: IsEmergencyOrFbiCar() && (sirenState & 4) != 0.
+    // RE field name sirenState is present; no layout/signature change; no RE call sites.
+    bool IsSirenActive();
+    // 0x004119F0 IDA/BN/port: return this->field_B8. RE keeps the same field name.
+    // No layout/signature change; no RE call sites.
+    char GetExcludedFlag();
+    // 0x00421640 IDA/BN: Style::GetCarModelById(gStyle, CarType)->CarDoor.AnimationFrame[0] & 0x10.
+    // Proof-backed raw model read; no RE CarDoor member/layout change; no RE call sites.
+    bool is_trailer();
+    // 0x00421740 IDA/BN: !TrailerCtrl && is_trailer(). TrailerCtrl field name is
+    // confirmed; delegates to the already RE-proven is_trailer(); no layout change.
+    bool IsTrailer();
+    // 0x00421620 IDA/BN: Style::GetCarModelById(gStyle, CarType)->CarDoor.AnimationFrame[0] & 8.
+    // Proof-backed raw model read; no RE CarDoor member/layout change; no RE call sites.
+    bool IsCar();
+    // 0x00421760 IDA sub_421760 / BN IsSoloCar: !TrailerCtrl && IsCar().
+    // Field name TrailerCtrl is confirmed; delegates to RE-proven IsCar(); no layout change.
+    bool IsSoloCar();
+    // 0x004216E0 IDA/BN: Style::GetCarModelById(gStyle, CarType)->CarDoor.AnimationFrame[1] & 1.
+    // Proof-backed raw model read; bool return preserved; no RE call sites.
+    bool CanDriveOverCars();
+    // 0x0049EFE0 IDA/BN: CanDriveOverCars() && (isTank() || !IsDriverActive()).
+    // IDA's unused void *a2 is a decompiler artifact; BN proves no stack arg.
+    // Delegates to RE-proven helpers only; bool return preserved; no RE call sites.
+    bool CanCarCollide();
+    // 0x00421680 IDA/BN: Style::GetCarModelById(gStyle, CarType)->CarDoor.AnimationFrame[0] & 0x40.
+    // IDA's unused a2 is a decompiler artifact; BN proves no stack arg. No RE call sites.
+    bool IsSport();
+    // 0x00421660 IDA/BN: Style::GetCarModelById(gStyle, CarType)->CarDoor.AnimationFrame[0] & 4.
+    // Proof-backed raw model read; no RE CarDoor member/layout change; no RE call sites.
+    bool IsTruck();
+    // 0x004216C0 IDA/BN: Style::GetCarModelById(gStyle, CarType)->CarDoor.AnimationFrame[0] & 0x20.
+    // Proof-backed raw model read; no RE CarDoor member/layout change; no RE call sites.
+    bool has_for_hire_lights();
+    // 0x004216A0 IDA/BN: Style::GetCarModelById(gStyle, CarType)->CarDoor.AnimationFrame[0] & 0x80.
+    // Proof-backed raw model read; IDA unsigned char return preserved; no RE call sites.
+    unsigned char IsBus();
+    // 0x00421700 IDA/BN: Style::GetCarModelById(gStyle, CarType)->CarDoor.AnimationFrame[1] & 2.
+    // Proof-backed raw model read; no RE CarDoor member/layout change; no RE call sites.
+    bool IsArmoured();
     // 0x00411940 IDA/BN Car::GetModelCar: return CarType. RE field-name impl.
     int GetModelCar();
     void SetSound(int a2);
@@ -309,6 +377,11 @@ public:
     // 0x0041E460 IDA/BN IsTrailerMaster: TrailerCtrl && TrailerCtrl->Car0==this.
     // Guarded RE impl by field name; TrailerCtrl struct layout not fully confirmed in RE headers.
     bool IsObjectAttached();
+    // 0x00421720 IDA/BN IsAttached: TrailerCtrl && TrailerCtrl->Car1==this.
+    // BN: dword [ecx+0x64]; cmp dword [eax+0xC], ecx. Port Car.TrailerCtrl is +0x34
+    // (IDA +0x64 minus the +0x30 CarDoor-count shift); Trailer.field_C is +0xC.
+    // Uses the already proven ColorRGBA::Trailer RE layout; no RE call sites.
+    bool IsAttached(void);
     // 0x0041E480 IDA IsSpritePartOfCar(SpriteS1*): checks car sprite/driver/object ownership.
     // Guarded stub: RE sprite/driver/object ownership graph not fully confirmed; avoid raw IDA offsets.
     bool IsMySprite(void* sprite);
@@ -462,10 +535,35 @@ public:
     void SetLocksDoor5();
     // 0x00475C80 IDA/BN Car::SetLocksDoor3: if(locksDoor!=4) locksDoor=3. RE field-name impl.
     void SetLocksDoor3();
+    // 0x00411930 IDA: bool GetCarFlags(Car*, unsigned __int16 a2).
+    // BN: test word [ecx+0x78], ax; setne al; retn 4.
+    // Port: Car.PhysicsBitmask (RE field name; port layout omits 3 of 4 CarDoors).
+    // bool return preserved as int; no RE call sites.
+    int GetCarFlags(unsigned short a2);
+    // 0x00425770 IDA/BN: bool CheckCarFlag_0x400(Car*) -> GetCarFlags(this, 0x400).
+    // BN: push 0x400; call Car::GetCarFlags; retn. bool -> int; no RE call sites.
+    int CheckCarFlag_0x400(void);
+    // 0x00425780 IDA/BN: bool CheckCarFlag_0x1000(Car*) -> GetCarFlags(this, 0x1000).
+    // BN: push 0x1000; call Car::GetCarFlags; retn. bool -> int; no RE call sites.
+    int CheckCarFlag_0x1000(void);
+    // 0x00414F60 IDA/BN: bool TestCarFlag_0x100(Car*) -> GetCarFlags(this, 0x100).
+    // BN: push 0x100; call Car::GetCarFlags; retn. bool -> int; no RE call sites.
+    int TestCarFlag_0x100(void);
+    // 0x00414F70 IDA/BN: bool TestCarFlag_0x2000(Car*) -> GetCarFlags(this, 0x2000).
+    // BN: push 0x2000; call Car::GetCarFlags; retn. bool -> int; no RE call sites.
+    int TestCarFlag_0x2000(void);
     // 0x00421890 IDA/BN Car::SetCarFlag: PhysicsBitmask |= arg. RE field-name impl.
     void SetCarFlag(short flag);
     // 0x004218A0 IDA/BN Car::SetTankFlag: SetCarFlag(8). RE field-name impl.
     void SetTankFlag();
+    // 0x004218C0 IDA/BN: SetCarFlag(0x100). Delegates to RE-proven SetCarFlag.
+    void SetTankTurretFlag();
+    // 0x004218D0 IDA/BN: SetCarFlag(0x400). Delegates to RE-proven SetCarFlag.
+    void SetTankArmourFlag();
+    // 0x0049EFC0 IDA: __int16 result is uninitialized (decompiler artifact);
+    // BN proves void: push 0x2000; call Car::SetCarFlag; retn.
+    // Delegates to RE-proven SetCarFlag(short); no RE call sites.
+    void SetCarCollisionFlag();
     // 0x004761F0 IDA/BN Car::ClearFlag: PhysicsBitmask &= ~arg. RE field-name impl.
     void ClearFlag(short flag);
     // 0x004762C0 IDA/BN Car::SetFlag80: SetCarFlag(0x80). RE field-name impl.
@@ -478,6 +576,16 @@ public:
     void ClearFlag200();
     // 0x00476310 IDA/BN Car::ClearFlag400: ClearFlag(0x400). RE field-name impl.
     void ClearFlag400();
+    // 0x0044A3E0 IDA/BN Car::MarkCarInUse: SetCarFlag(2). Wrapper delegation.
+    void MarkCarInUse();
+    // 0x00476230 IDA/BN Car::ApplyDamageFlag2: ClearFlag(2). Wrapper delegation.
+    void ApplyDamageFlag2();
+    // 0x00476270 IDA/BN Car::SetTrailerFlag: SetCarFlag(0x10). Wrapper delegation.
+    void SetTrailerFlag();
+    // 0x004762E0 IDA/BN Car::jam_accelerator: SetCarFlag(0x1000). Wrapper delegation.
+    void jam_accelerator();
+    // 0x00476350 IDA/BN Car::unjam_accelerator: ClearFlag(0x1000). Wrapper delegation.
+    void unjam_accelerator();
     // 0x004A51B0: Car::SetLightMode
     void SetLightMode();
     // 0x004B3150: Car::CheckDoorEntry
@@ -526,6 +634,9 @@ public:
     // 0x00420920
     // (gm) ������: Car::TurrelUpdateSprites -> Car::DeactivateTrafficCar
     void DeactivateTrafficCar();
+    // 0x00420B40 IDA/BN: static __stdcall, five stack args, always returns 1.
+    // BN retn 0x14 confirms the arg count; no fields/layout and no RE call sites.
+    static char __stdcall IsLightTypeAllowed(int a1, int a2, int a3, int a4, int a5);
     // 0x004213B0
     // (gm) ������: Car::GetTurrel2 -> Car::HornOff
     void HornOff(int arg0);

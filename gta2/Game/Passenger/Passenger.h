@@ -6,8 +6,9 @@
 class Passenger{
     public:
 
-    // 0x00420EA0
-    int Destructor(void);
+    // 0x00420EA0 IDA/BN: bool Passenger::Destructor(); return this->Passenger==0 (dword [this]==0).
+    // No RE call sites before HasPassengers; return bool as IDA.
+    bool Destructor(void);
     // 0x00435F70
     int RemovePassenger(void);
     // 0x00445F10

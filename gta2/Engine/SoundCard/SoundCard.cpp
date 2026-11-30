@@ -509,3 +509,18 @@ int SoundCard::InitializeAudioSystem(void){
 int SoundCard::Initialize3DAudioWithDirectSound(void){
         return 0;
     }
+
+// 0x004B7540
+
+
+// IDA: unsigned int __stdcall sub_4B7540(int a1, int a2)
+// { return a2 * (32000 - *(__int16 *)(a1 + 116)) / 0x7D00u; }.
+// BN: movsx ecx, word [eax+0x74]; sub edx, ecx; imul edx, arg2;
+// mul edx; shr edx, 0xB. Port: +0x74 == SoundCard.sampleHandles[0x1C].
+// Static function with an explicit pointer; no RE field access, no layout
+// change and no live RE call sites. Unsigned division preserved.
+unsigned int __stdcall SoundCard::ScaleSampleVolume(int a1, int a2){
+    short sample = *(short*)((char*)a1 + 0x74);
+    unsigned int numerator = (unsigned int)((32000 - sample) * a2);
+    return numerator / 32000u;
+}

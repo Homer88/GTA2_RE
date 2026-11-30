@@ -37,6 +37,12 @@ class CarEngines{
     int LoadFromGci(char* FileName);
     // 0x00433000
     int FreeResources(void);
+    // 0x00433040 IDA/BN: thunk `jmp CarEngines::FreeResources`; IDA void
+    // return preserved. Delegates to the existing stub; no RE call sites.
+    void FreeResources_00433040(void);
+    // 0x0045AB90 IDA/BN: FreeResources(this); if (a2 & 1) free(this); return this.
+    // IDA pointer return preserved as the legacy int; no RE call sites.
+    int _CarEngines(char a2);
     // 0x00433050
     int ReloadGci(void);
     // 0x0045AB70

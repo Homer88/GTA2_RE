@@ -208,11 +208,12 @@ class Ped{
     int GetPositionY(void);
     // 0x00403A10 IDA stale LinkedPed / port PositionY (+0x1B0). Overload; stub kept.
     void GetPositionY(int* Y);
-    // 0x00403A20
-    int ResetSpecialParam(void);
-    // 0x00403A30
-    int ResetToDefaults(void);
-    // 0x00403A50
+    // 0x00403A20 IDA/BN: byte [this+0x228]=0. Port field_228; no RE call sites.
+    void ResetSpecialParam(void);
+    // 0x00403A30 IDA/BN: dword [this+0x164]=0; byte [this+0x23C]=0 (CarId). No RE call sites.
+    void ResetToDefaults(void);
+    // 0x00403A50 IDA/BN: GameObject1 (+0x168) -> LinkTo(next). Typed overload; legacy stub kept.
+    void SetFlags(int next);
     int SetFlags(void);
     // 0x00403A60 IDA/BN/port: field_1E8 (+0x24C) -> AnimationState. RE field-name impl.
     int GetAnimationState(void);
@@ -276,7 +277,7 @@ class Ped{
     bool  IsPlayerControlled();
     // 0x0041B0B0
     int GetAndResetFlag(void);
-    // 0x00420B50
+    // 0x00420B50 IDA/BN: char byte [ecx+0x267]; port Ped.field_267; no RE call sites.
     int GetMissionThreadId(void);
     // 0x00420B60
     int GetIdPlayer(void);
@@ -396,6 +397,10 @@ class Ped{
     int GetSprite(void);
     // 0x00434C00 IDA/BN: PoliceStar thresholds -> wanted stars. RE field-name impl.
     int GetCopStars(void);
+    // 0x00434D60 IDA: bool IsCopStarsExceeding(Ped*, unsigned __int8 a2).
+    // BN: call GetCopStars; cmp al, byte [esp+4]; seta al; retn 4.
+    // Port: bool Ped_IsCopStarsExceeding(Ped*, unsigned __int8). bool -> int preserved.
+    int IsCopStarsExceeding(unsigned char a2);
     // 0x00434C40
     unsigned short SetPoliceStarLevel(unsigned short CopLevel);
     // 0x00434CD0

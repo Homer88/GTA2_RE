@@ -1485,3 +1485,11 @@ void DrawGTATextRaw_A2C0_Debug(wchar_t* a1, int x, int y, unsigned short a4) {
     Text_LogGbhReason("abi9-a2c0-debug-shape");
     DrawGTATextRaw_BA2C0_Debug(a1, x, y, a4);
 }
+
+// IDA 0x4C23A0 / BN: thunk `jmp Text::Bsearch_004C2120`; IDA `wchar_t*`,
+// BN `void*`; RE keeps the existing `void*` return of Bsearch().
+// Delegates to the already RE-backed Bsearch(); no layout/signature change.
+// No RE call sites.
+void* Text::Bsearch_004C23A0(const void* pKey){
+    return this->Bsearch(pKey);
+}

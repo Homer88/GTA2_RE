@@ -51,6 +51,12 @@ void ArrowTrace::SetnType(void){
         this->m_nType = 0;
     }
 
+// IDA names the same 0x476830 body `ArrowTrace::Reset`; port m_nType +0x10.
+// Delegate to the already proven SetnType, no layout/signature change.
+void ArrowTrace::Reset(){
+    this->SetnType();
+}
+
 // IDA 0x4C6F20 / BN: return m_nType == 0; no RE call sites.
 int ArrowTrace::SetDefaultType(void){
         return this->m_nType == 0;

@@ -45,6 +45,8 @@ class Game{
     int _ShouldPauseGame(void);
     // 0x00416BC0 IDA/BN: dword [this+0] == 2; port Game.Status unsigned int at +0.
     int GetIsUserPaused(void);
+    // 0x00401B00 IDA/BN: dword [ecx] >> 14; port Game.Status unsigned int at +0.
+    int DecoderFloat(void);
     // 0x004219E0
     Player* GetPlayerSlotByIndex(unsigned char ID);
     // 0x0045A460

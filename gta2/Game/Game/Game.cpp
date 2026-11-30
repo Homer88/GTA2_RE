@@ -421,6 +421,13 @@ int Game::GetIsUserPaused(void){
 	return *(unsigned int*)this == 2 ? 1 : 0;
 }
 
+// IDA 0x401B00 / BN disasm: mov eax, dword [ecx]; sar eax, 0xE.
+// Port cross-check: Game.Status is unsigned int at +0. RE keeps the bool placeholder;
+// no live RE call sites; int return preserved.
+int Game::DecoderFloat(void){
+    return (int)(*(unsigned int*)this) >> 14;
+}
+
 
     // 0x004219E0
 

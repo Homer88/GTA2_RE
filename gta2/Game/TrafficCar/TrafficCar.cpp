@@ -41,3 +41,9 @@ int TrafficCar::Init(void){
 void TrafficCar::ClearField2B(void){
     this->field_2B = 0;
 }
+
+// IDA 0x41D8F0 / BN: thunk `jmp TrafficCar::TrafficCarInit`; IDA int -> int.
+// Reuses the already proven Init(); no layout/signature change. No RE call sites.
+int TrafficCar::TrafficCarInit_0041D8F0(void){
+    return this->Init();
+}

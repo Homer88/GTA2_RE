@@ -108,3 +108,11 @@ int GarageInfo::DestroyCarGenerator(void){
 void GarageInfo::AddGeneratorValue(int index, int value){
     *(int*)((char*)this + index * 0xC) += value;
 }
+
+// IDA 0x4C93D0: CarGenerator::ResetGenerator(&this->S167[a2]).
+// BN: lea ecx, [ecx+arg2*12]; call CarGenerator::CarGeneratorReset.
+// CarGeneratorReset (0x45AFF0) writes field_0 (+0) = -1; port S167 stride 0xC.
+// No RE call sites; legacy no-arg RemoveGenerator() is preserved.
+void GarageInfo::RemoveGenerator(int index){
+    *(int*)((char*)this + index * 0xC) = -1;
+}

@@ -126,3 +126,15 @@ int CarDoor::Open(void){
 int CarDoor::Close(void){
         return 0;
     }
+
+// IDA 0x421350 / BN disasm: dword [ecx+4]. Port CarDoor.doorState (+4).
+// No RE call sites; IDA int return preserved.
+int CarDoor::GetField4(void){
+    return this->doorState;
+}
+
+// IDA 0x4341B0 / BN disasm: dword [ecx+8]. Port CarDoor.PedInDoor (+8).
+// No RE call sites; IDA int return preserved.
+int CarDoor::GetPedInDoor(void){
+    return (int)this->PedInDoor;
+}

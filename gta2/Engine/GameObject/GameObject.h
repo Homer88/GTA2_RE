@@ -8,7 +8,8 @@ class GameObject{
 
     // 0x00403900
     int GetVehicle(void);
-    // 0x00403910
+    // 0x00403910 IDA/BN/port: NextGameObject at +0x3C = arg; BN void, retn 4.
+    void LinkTo(int next);
     int LinkTo(void);
     // 0x004338E0
     int SetPed(void);
@@ -32,8 +33,9 @@ class GameObject{
     int GetDoorState(void);
     // 0x00433A90 IDA: char __thiscall GameObject::ReadDoorByte(GameObject*).
     char ReadDoorByte(void);
-    // 0x00433AC0
-    int RefreshSprite(void);
+    // 0x00433AC0 IDA stale Ped::PedSetSpriteFlags; BN: GameObject::RefreshSprite.
+    // SpriteS1_ (+0x80) -> SetFlags(1,8).
+    void RefreshSprite(void);
     // 0x00491E40
     int Destroy(void);
     // 0x00493690
@@ -52,6 +54,9 @@ class GameObject{
     int ProcessPedestrian(void);
     // 0x0049B0D0
     int ProcessVehicle(void);
+    // 0x0049BAC0 IDA/BN: thunk `jmp GameObject::ProcessVehicle`; IDA void
+    // return preserved. Delegates to the existing stub; no RE call sites.
+    void ProcessVehicle_0049BAC0(void);
 
     // 0x004338D0 IDA GameObject::GetSpriteS1 / BN: dword [this+0x80] (port SpriteS1_).
     int GetSpriteS1();
@@ -73,20 +78,23 @@ class GameObject{
     void SetParam();
     // 0x00433A70 IDA/BN: byte [this+0x68] = 0; dword [this+0x6C] = param.
     void SetParam(int param);
-    // 0x00433AA0: GameObject::IsActive
-    void IsActive();
-    // 0x00433AB0: GameObject::SetActive
-    void SetActive();
-    // 0x00433AD0: GameObject::ClearFlag
+    // 0x00433AA0 IDA/BN: bool IsActive(); byte [this+0x69] != 0.
+    bool IsActive(void);
+    // 0x00433AB0 IDA/BN: SetActive(); byte [this+0x16] = 1.
+    void SetActive(void);
+    // 0x00433AD0 IDA stale Ped::DisableInvisibility; BN: GameObject::ClearFlag.
+    // calls SpriteS1::SetFlags(0,0) on SpriteS1_ (+0x80).
     void ClearFlag();
-    // 0x00433AE0: GameObject::SetFireFlag
+    // 0x00433AE0 IDA stale Ped::PedSetSpriteDoorFlag; BN: GameObject::SetFireFlag.
+    // jmp SpriteS1::SetFlag on SpriteS1_ (+0x80).
     void SetFireFlag();
-    // 0x00433AF0: GameObject::ClearFireFlag
+    // 0x00433AF0 IDA stale Ped::ClearCarDoorTarget; BN: GameObject::ClearFireFlag.
+    // jmp SpriteS1::ClearFlag on SpriteS1_ (+0x80).
     void ClearFireFlag();
-    // 0x00491DE0: GameObject::ResetFireState
+    // 0x00491DE0: GameObject::ResetFireState - needs Car::ExtinguishCar proof; stub kept.
     void ResetFireState();
-    // 0x00491EE0: GameObject::WorldToGridX
-    void WorldToGridX();
+    // 0x00491EE0 IDA/BN: return *(int*)this >> 14 (port head +0).
+    int WorldToGridX(void);
     // 0x00491EF0: GameObject::TurnRight
     // IDA/BN: dword [this] += 0x4000 (port head at +0); BN void, no RE call sites.
     void TurnRight();

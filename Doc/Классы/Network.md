@@ -1,13 +1,13 @@
 # Network
 
 - **Место**: `gta2/Engine/Network/`
-- **Файлы**: `.cpp` 549 строк, `.h` 159 строк
-- **Методов**: 62
-- **Полностью реализовано**: 7
+- **Файлы**: `.cpp` 611 строк, `.h` 174 строк
+- **Методов**: 67
+- **Полностью реализовано**: 12
 - **Частично (TODO/незавершено)**: 0
-- **Заглушки**: 55
+- **Заглушки**: 54
 - **Объявлено, но не определено**: 0
-- **Реализация в целом: ~11%** (полные + 0.5*частичные)
+- **Реализация в целом: ~18%** (полные + 0.5*частичные)
 - **Чистый хелпер по IDA/port**: `ComparePlayerId @ 0x408A70` — `memcmp(a1, a2, 16) == 0`; добавлен как `static` с null-guard, без вызовов в RE-движке.
 - **Раскладка**: добавлен IDA/BN/port-скелет `0x105C`; `Index` по `+0x5D0`. В RE нет живых экземпляров `Network` и call-site.
 
@@ -18,10 +18,15 @@
 | `GetTypeGame()` | 12 | 0x00482090 | `return gMapGm ? gMapGm->GetEndGameFlag() : 0`. |
 | `IsNotTagGame()` | 16 | 0x004C7370 | `return gMapGm->GetEndGameFlag() != TAG_GAME`. |
 | `GetIndex()` | 182 | 0x00409C40 | `return this->Index`; BN подтверждает `*(this + 0x5D0)`. |
+| `SetCurrentPlayerIndex(int)` | 184 | 0x00409A30 | IDA `int sub_409A30(void*, int)`: `*((_DWORD*)this + 469) = value`, return `value`; BN name `Network::SetCurrentPlayerIndex`, `mov dword [ecx+0x754], eax`. Port: `469*4 = 0x754`, raw write inside the accepted `Network` `0x105C` skeleton; IDA `int` return preserved. Живых call-site в RE нет. Smoke `10/10`. |
+| `IsOwnedByPlayer(Ped*)` | 187 | 0x00434B60 | IDA `bool sub_434B60(Player **this, Ped *a2)`: `v2 = *this; return v2 && Player::GetPed(v2) == a2`; BN name `Network::IsOwnedByPlayer`, `mov ecx,[ecx]; test ecx,ecx; call Player::GetPed; cmp eax,[esp+4]`. Port: `this` is the `Player**` slot; delegates to proof-backed `Player::GetPed` (`MainPed` field-name impl at 0x41D020). Живых call-site в RE нет. Smoke `10/10`. |
+| `ResetPlayersAndSaveSlots()` | 593 | 0x00482050 | IDA clears `Player`, `field_1C`, 24-byte `SaveSlot`, `field_20` (dword) and `field_24` (word); BN `mov dword [edx],0`, `mov dword [edx+0x1C],0`, `lea edi,[edx+4]`, `mov ecx,6`, `rep stosd`, `mov dword [edx+0x20],eax`, `mov word [edx+0x24],ax`. Port: `Network.Player_ +0`, `field_1C +0x1C`, SaveSlot region `+4..+0x1B`, `field_20 +0x20`, `field_24 +0x24` inside the accepted `0x105C` skeleton; IDA `int` return preserved. Живых call-site в RE нет. |
+| `ResetAndReturn()` | 608 | 0x004820C0 | IDA `Network* ResetAndReturn(Network*)`: `ResetPlayersAndSaveSlots(this); return this`; BN `push esi; mov esi,ecx; call Network::ResetPlayersAndSaveSlots; mov eax,esi; pop esi; retn`. Делегирует уже доказанному `ResetPlayersAndSaveSlots`. IDA pointer return сохранён как `Network*`. Живых call-site в RE нет. Smoke `10/10`. |
 | `MaxFrameRate()` | 512 | 0x00434B10 | IDA/BN: `byte [gNetworkGame]`; `char` сохранён как `int` (0/1). |
 | `IsTimeLimitGame()` | 522 | 0x00434B20 | IDA/BN: `MapGm::GetEndGameFlag(&gMapGm) == 3` (port `TAG_GAME`); имя метода сохранено. |
 | `GetPlayerCount()` | 532 | 0x00461DA0 | IDA/BN/port: `dword [this+0x758]` (`Network.ARR[2]`). |
 | `ComparePlayerId()` | 546 | 0x00408A70 | `static`: `memcmp(a1, a2, 16) == 0`, с null-guard. |
+| `GetField0x5C8()` | 558 | 0x00409F20 | IDA `return this[370]`; BN `mov eax,dword [ecx+0x5C8]`; port `Network.field_5C8` по `+0x5C8`. Proof-backed чтение внутри принятого скелета `0x105C`, без нового RE-члена и изменения раскладки. Нет call-site в RE. |
 
 Smoke после пакета: `10/10`.
 

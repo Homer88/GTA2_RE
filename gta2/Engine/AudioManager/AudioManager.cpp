@@ -675,6 +675,18 @@ int AudioManager::RouteObjectSfx(void){
     }
 
 
+    // 0x0041B090
+
+
+// IDA 0x41B090: int __thiscall sub_41B090(_DWORD *this) { return this[3]; }.
+// BN: mov eax, dword [ecx+0xC]; retn. Port cross-check: AudioManager.field_C
+// is at +0xC. Proof-backed raw read; no new field/layout change; int return
+// preserved; no live RE call sites.
+int AudioManager::GetChannelGroup(void){
+        return *(int*)((char*)this + 0xC);
+    }
+
+
     // 0x0041B0D0
 
 

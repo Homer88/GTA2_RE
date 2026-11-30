@@ -32,6 +32,9 @@ class TrafficCar{
     int gci_load_file(void);
     // 0x0041D8A0
     int Init(void);
+    // 0x0041D8F0 IDA/BN: thunk `jmp TrafficCar::TrafficCarInit`; int -> int.
+    // Delegates to the already RE-confirmed Init(); no RE call sites.
+    int TrafficCarInit_0041D8F0(void);
     // 0x0041D900 void __thiscall
     void ClearField2B(void);  // (gm) старый: ResetFlag -> ClearField2B
 

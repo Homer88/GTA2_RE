@@ -1,14 +1,14 @@
 # CarDoor
 
 - **Место**: `gta2/Game/CarDoor/`
-- **Файлы**: `.cpp` 128 строк, `.h` 45 строк
+- **Файлы**: `.cpp` 140 строк, `.h` 49 строк
 - **Раскладка**: IDA/port `AnimationFrame[4]` (+0x0), `doorState` (+0x4), `PedInDoor` (+0x8), `field_C` (+0xC); `static_assert(sizeof(CarDoor)==0x10)`. RE использует `gCarDoor` только как отдельный global, встроенных экземпляров нет.
-- **Методов**: 13
-- **Полностью реализовано**: 6
+- **Методов**: 15
+- **Полностью реализовано**: 8
 - **Частично (TODO/незавершено)**: 0
 - **Заглушки**: 7
 - **Объявлено, но не определено**: 0
-- **Реализация в целом: ~46%** (полные + 0.5*частичные)
+- **Реализация в целом: ~53%** (полные + 0.5*частичные)
 
 ## Реализованные IDA/port-backed методы
 
@@ -20,6 +20,8 @@
 | `Reset()` | 79 | 0x00421340 | `doorState = 0`. Нет call-site в RE; smoke `10/10`. |
 | `IsDoorClosed()` | 87 | 0x00421360 | `doorState != 0 && doorState != 6`. Нет call-site в RE; smoke `10/10`. |
 | `SetPedInDoor(Ped*)` | 101 | 0x00421380 | `PedInDoor = pPed`, возвращает `pPed`. Legacy `SetPedInDoor()` stub сохранён; smoke `10/10`. |
+| `GetField4()` | 132 | 0x00421350 | IDA `this[1]`, BN `dword [ecx+4]`, port `CarDoor.doorState` (+4). IDA int return сохранён; нет call-site. |
+| `GetPedInDoor()` | 138 | 0x004341B0 | IDA `(int)this->PedInDoor`, BN `dword [ecx+8]`, port `CarDoor.PedInDoor` (+8). Нет call-site. |
 
 ## Заглушки (мини-тела / return-заглушки)
 

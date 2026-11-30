@@ -1,18 +1,21 @@
 # MapRelatedStruct
 
 - **Место**: `gta2/Engine/MapRelatedStruct/`
-- **Файлы**: `.cpp` 6660 строк, `.h` 358 строк
-- **Методов**: 135
-- **Полностью реализовано**: 13
+- **Файлы**: `.cpp` 6911 строк, `.h` 386 строк
+- **Методов**: 136
+- **Полностью реализовано**: 14
 - **Частично (TODO/незавершено)**: 0
 - **Заглушки**: 88
-- **Объявлено, но не определено в .cpp**: 34
+- **Объявлено, но не определено**: 34
 - **Реализация в целом: ~10%** (полные + 0.5*частичные)
 
 ## Полностью реализованные методы
 
+- **`S202::GetFieldValue()`** (`0x41F9E0`): IDA `*(int*)this >> 14`; BN `mov eax, dword [ecx]` + `sar eax, 0xE`; port и RE имеют `S202.field_0` по `+0`. Чистый геттер без внешних вызовов; живых call-site в RE нет.
+
 | метод | строка | строк кода | адрес из дампа |
 |---|---|---|---|
+| `S202::GetFieldValue()` | 58 | 4 | 0x0041F9E0 |
 | `bool MapRelatedStruct::sub_48A350(unsigned char a2, unsigned char a3, unsigned char a4)` | 1372 | 5 |  |
 | `bool MapRelatedStruct::sub_492140(int a2, int a3, int a4)` | 1392 | 5 |  |
 | `char MapRelatedStruct::sub_49EBE0(int a2, int a3, int a4, _BYTE *a5, _BYTE *a6)` | 1403 | 7 |  |

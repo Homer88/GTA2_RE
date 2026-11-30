@@ -8,6 +8,9 @@ public:
 	void InitAudioManager();
 	void InitAudioManager3D();
 	void SetCDVol(char CDvol);
+	// 0x00410630 IDA/BN: tailcall AudioManager::GetCDVol; port CDVol at +0x25.
+	// No layout change and no live RE call sites.
+	unsigned char GetCDVol(void);
 	void SetSFXVol(char SFXVol);
 	void Init3DSound(int Vol3D);
 	void LoadSTY(char * FileName);

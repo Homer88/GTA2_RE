@@ -18,6 +18,8 @@ class AIController{
 
     // 0x004035B0
     int Int(void);
+    // 0x004038C0 IDA/BN: AIController ctor calls S169::Int and returns this.
+    int AIControllerCtor(void);
     // 0x004038E0
     int Initialize(void);
     // 0x00404400

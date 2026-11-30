@@ -167,6 +167,9 @@ public:
     int SetupSpriteSfx(void);
     // 0x0041B030
     int RouteObjectSfx(void);
+    // 0x0041B090 IDA/BN/port: return dword [this+0xC], port field_C.
+    // Proof-backed raw read; no new field/layout change; no RE call sites.
+    int GetChannelGroup(void);
     // 0x0041B0D0
     int HandlePedSpeech(void);
     // 0x0041B7B0

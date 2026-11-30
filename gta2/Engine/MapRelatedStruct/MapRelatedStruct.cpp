@@ -51,6 +51,13 @@ void S16_02::sub_44C840(S16_02* p){
 void S202::sub_41F980(S202* p, int value){
     if (p) p->EncodePositionValue(value);
 }
+
+// IDA 0x41F9E0: return *(int*)this >> 14.
+// BN: mov eax, dword [ecx]; sar eax, 0xE. Port and RE both have S202.field_0 at +0.
+// Pure getter; no RE call sites; int return preserved.
+int S202::GetFieldValue(void){
+    return this->field_0 >> 14;
+}
 void free_0(void* ptr);
 void* createBuffer(size_t size);
 int debug_log(unsigned int a1, const char* a2, int a3);

@@ -36,6 +36,8 @@ class GarageInfo{
     void FindFreeGenerator();
     // 0x004C93D0: GarageInfo::RemoveGenerator
     void RemoveGenerator();
+    // 0x004C93D0 IDA/BN/port: void, S167[index].field_0 (+0, stride 0xC) = -1.
+    void RemoveGenerator(int index);
     // 0x004C93F0: GarageInfo::AddGeneratorValue
     void AddGeneratorValue();
     // 0x004C93F0 IDA/BN/port: void, S167[index].field_0 (+0, stride 0xC) += value.

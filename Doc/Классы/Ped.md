@@ -1,13 +1,13 @@
 # Ped
 
 - **Место**: `gta2/Game/Ped/`
-- **Файлы**: `.cpp` 2069 строк, `.h` 716 строк
-- **Методов**: 270
-- **Полностью реализовано**: 50
+- **Файлы**: `.cpp` 2100 строк, `.h` 721 строк
+- **Методов**: 272
+- **Полностью реализовано**: 57
 - **Частично (TODO/незавершено)**: 0
-- **Заглушки**: 191
-- **Объявлено, но не определено**: 29
-- **Реализация в целом: ~19%** (полные + 0.5*частичные)
+- **Заглушки**: 186
+- **Объявлено, но не определено**: 28
+- **Реализация в целом: ~21%** (полные + 0.5*частичные)
 - **`IsInAction()`** (`0x433DA0`): IDA-имена `PositionX1`/`GameObject2` здесь устарели. BN читает бит `0x2000000` по `+0x21C` и объект по `+0x168`; `port/gta2_clean.h` сопоставляет их с `Flags` и `GameObject_`. В RE это `Flags` / `GameObject1`. Реализация по именам полей без смены раскладки; call-site в RE нет. Smoke после правки `10/10`.
 - **`GetDamageState()`** (`0x4039E0`): IDA `BYTE1(PositionZ2)`, BN `byte [ecx+0x225]`, port `DamageState`. RE-поле `DamageState`; имя IDA устарело.
 - **`GetStance()`** (`0x403B90`): IDA `(PositionX1 >> 2) & 1`, BN `dword [ecx+0x21C] >> 2 & 1`, port `Flags`. RE-поле `Flags`; те же stale-имена, что и у `IsInAction()`.
@@ -34,6 +34,7 @@
 - **`SetLinkedPed(Ped*)`** (`0x433BF0`): IDA `this[81] = a2`, BN/port `sPed1` (`+0x144`), RE `PedCurrent`. Перегрузка с сигнатурой IDA; legacy stub сохранён.
 - **`SetActionState(short)`** (`0x433C80`): IDA `this[268] = a2`, BN/port `ObjectiveTimer` (`+0x218`), RE `Objectivetimer`. Перегрузка с сигнатурой IDA; legacy stub сохранён.
 - **`GetCopStars()`** (`0x434C00`): IDA/BN/port `PoliceStar` (`+0x20A`) против порогов `WantedLevelStat`; чистое вычисление 0..6 без внешних вызовов.
+- **`IsCopStarsExceeding(unsigned char)`** (`0x434D60`): IDA `bool Ped::IsCopStarsExceeding(Ped*, unsigned __int8 a2)`; BN `call Ped::GetCopStars`, `cmp al, byte [esp+4]`, `seta al`, `retn 0x4`; port-прототип `bool Ped_IsCopStarsExceeding(Ped*, unsigned __int8)`. Делегирует проверенному `GetCopStars()`, bool-возврат сохранён как `int`, живых call-site в RE нет.
 - **`SetCar(int)` / `SetCar2(int)`** (`0x4AF860` / `0x4AF880`): IDA/BN/port `field_13C` (`+0x13C`), RE `f13C`. Обе перегрузки с сигнатурой IDA; legacy `int(void)` сохранён. Все новые методы без call-site в RE; smoke `10/10`.
 - **`SetSearchMode(int)`** (`0x403920`): IDA `void SetSearchMode(SearchType)`, BN `dword [arg1+0x238]`, port `SearchType_`, RE `TypeSearch`. Перегрузка с ABI-совместимой сигнатурой; legacy stub сохранён.
 - **`GetSearchType()`** (`0x420B70`): IDA `field_1D4` (stale), BN `dword [ecx+0x238]`, port `SearchType_`, RE `TypeSearch`. Pure getter без call-site.
@@ -53,6 +54,8 @@
 - **`GetCarSearchRange()`** (`0x434160`): IDA `this[512] & 1`, BN `dword [ecx+0x200] & 1`, port `ID` → RE `IdPlayer`. Pure getter (`56` при нечётном ID, иначе `51`) без call-site; smoke `10/10`.
 - **`GetObject()`** (`0x4A5020`): IDA `GameObject2` (stale), BN `dword [ecx+0x168]`, port `GameObject_` → RE `GameObject1`. Pure getter без call-site; smoke `10/10`.
 - **`GetID()`** (`0x4C4F20`): IDA `Gang1` (stale), BN `byte [arg1+0x200]`, port `ID` → RE `IdPlayer`. Pure getter без call-site; smoke `10/10`.
+- **`GetMissionThreadId()`** (`0x00420B50`): IDA `char __thiscall sub_420B50(void *this) { return *((_BYTE *)this + 615); }`; BN `mov al, byte [ecx+0x267]`; port `Ped.field_267` === `+0x267`. Legacy `int(void)` сохранён, char-возврат sign-extends; раскладка не меняется, живых call-site в RE нет.
+- **`ClearTarget()`** (`0x433BE0`): тот же IDA/BN proof, что у `ClearCarriedPed()`; делегирует уже подтверждённой очистке поля. Legacy void сохранён, call-site в RE нет.
 
 ## Полностью реализованные методы
 
@@ -90,6 +93,7 @@
 | `SetLinkedPed(Ped* ped)` | 737 | 4 | 0x433BF0 |
 | `SetActionState(short state)` | 761 | 4 | 0x433C80 |
 | `GetCopStars()` | 930 | 9 | 0x434C00 |
+| `IsCopStarsExceeding(unsigned char a2)` | 1020 | 4 | 0x00434D60 |
 | `SetCar(int car)` | 1945 | 4 | 0x4AF860 |
 | `SetCar2(int car)` | 1961 | 4 | 0x4AF880 |
 | `SetSearchMode(int type)` | 32 | 3 | 0x403920 |
@@ -108,6 +112,8 @@
 | `GetCarSearchRange()` | 912 | 4 | 0x434160 |
 | `GetObject()` | 1986 | 4 | 0x4A5020 |
 | `GetID()` | 2067 | 4 | 0x4C4F20 |
+| `ClearTarget()` | 2073 | 4 | 0x433BE0 |
+| `GetMissionThreadId()` | 487 | 3 | 0x00420B50 |
 
 ## Заглушки (мини-тела / return-заглушки)
 
@@ -123,11 +129,8 @@
 | `GetCurrentState()` | 72 | 3 |  |
 | `SetTargetCarDoorIndex()` | 89 | 3 |  |
 | `GetFlags1()` | 97 | 3 |  |
-| `GetSub_4039F0()` | 121 | 3 |  |
 | `GetPositionX()` | 146 | 3 |  |
 | `GetPositionY()` | 163 | 3 |  |
-| `ResetSpecialParam()` | 145 | 3 |  |
-| `ResetToDefaults()` | 153 | 3 |  |
 | `SetFlags()` | 161 | 3 |  |
 | `SetAnimationState()` | 197 | 3 |  |
 | `EnterCar()` | 220 | 3 |  |
@@ -143,7 +146,6 @@
 | `GetCarPlayers()` | 323 | 3 |  |
 | `GetPosition()` | 331 | 3 |  |
 | `GetAndResetFlag()` | 347 | 3 |  |
-| `GetMissionThreadId()` | 355 | 3 |  |
 | `GetIdPlayer()` | 363 | 3 |  |
 | `CarSystemManager_SelectTraffic()` | 388 | 3 |  |
 | `GetOccupationPolice()` | 396 | 3 |  |
@@ -309,7 +311,6 @@
 
 - `AppendActionKeys()`
 - `CheckStandingSurface()`
-- `ClearTarget()`
 - `EnterAsPassenger()`
 - `EnterCarDoor()`
 - `FetchActionState()`

@@ -4,9 +4,12 @@
     // 0x00420EA0
 
 
-int Passenger::Destructor(void){
-        return 0;
-    }
+// IDA 0x420EA0: bool __thiscall Passenger::Destructor(Passenger *this)
+// { return this->Passenger == 0; }
+// BN: cmp dword [ecx], 0; sete al; retn. Raw first-dword read; no layout added.
+bool Passenger::Destructor(void){
+    return *(int*)this == 0;
+}
 
 
     // 0x00435F70

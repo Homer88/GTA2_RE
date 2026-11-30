@@ -1,4 +1,5 @@
 #include "GameObject.h"
+#include "../SpriteS1/SpriteS1.h"
 
 
     // 0x00403900
@@ -12,6 +13,14 @@ int GameObject::GetVehicle(void){
 
     // 0x00403910
 
+
+// IDA 0x403910: void __thiscall Ped::SetFlags(Ped *this, GameObject *a2) stale name;
+// actual: this->GameObject2->NextGameObject = a2. BN: GameObject::LinkTo;
+// mov eax,[esp+4]; mov [ecx+0x3C],eax; retn 4. Port: GameObject.NextGameObject +0x3C.
+// Typed overload; legacy no-arg stub kept. No RE call sites.
+void GameObject::LinkTo(int next){
+    *(int*)((char*)this + 0x3C) = next;
+}
 
 int GameObject::LinkTo(void){
         return 0;
@@ -87,9 +96,13 @@ char GameObject::ReadDoorByte(void){
     // 0x00433AC0
 
 
-int GameObject::RefreshSprite(void){
-        return 0;
-    }
+// IDA 0x433AC0 stale Ped::PedSetSpriteFlags; BN: GameObject::RefreshSprite.
+// mov ecx,[ecx+0x80]; push 8; push 1; call SpriteS1::SetFlags; retn.
+// Port: GameObject.SpriteS1_ +0x80. No RE call sites.
+void GameObject::RefreshSprite(void){
+    SpriteS1* s = *(SpriteS1**)((char*)this + 0x80);
+    if (s) s->SetFlags(1, 8);
+}
 
 
     // 0x00491E40
@@ -176,6 +189,52 @@ int GameObject::GetPed(){
     return *(int*)((char*)this + 0x7C);
 }
 
+// IDA 0x433AA0: bool __thiscall sub_433AA0(_BYTE *this) { return this[105]!=0; }
+// BN: GameObject::IsActive; mov al,[ecx+0x69]; test al,al; setne al; retn.
+// Port: GameObject.field_69 +0x69. No RE call sites.
+bool GameObject::IsActive(void){
+    return *(unsigned char*)((char*)this + 0x69) != 0;
+}
+
+// IDA 0x433AB0: void __thiscall Ped::DisableGameObject(Ped *this) stale name;
+// actual this->GameObject2->field_16 = 1.
+// BN: GameObject::SetActive; mov byte [ecx+0x16],1; retn.
+// Port: GameObject.field_16 +0x16. No RE call sites.
+void GameObject::SetActive(void){
+    *(unsigned char*)((char*)this + 0x16) = 1;
+}
+
+// IDA 0x433AD0 stale Ped::DisableInvisibility; BN: GameObject::ClearFlag.
+// mov ecx,[ecx+0x80]; push 0; push 0; call SpriteS1::SetFlags; retn.
+// Port: GameObject.SpriteS1_ +0x80. No RE call sites.
+void GameObject::ClearFlag(){
+    SpriteS1* s = *(SpriteS1**)((char*)this + 0x80);
+    if (s) s->SetFlags(0, 0);
+}
+
+// IDA 0x433AE0 stale Ped::PedSetSpriteDoorFlag; BN: GameObject::SetFireFlag.
+// mov ecx,[ecx+0x80]; jmp Sprite::SpriteS1::SetFlag.
+// Port: GameObject.SpriteS1_ +0x80. No RE call sites.
+void GameObject::SetFireFlag(){
+    SpriteS1* s = *(SpriteS1**)((char*)this + 0x80);
+    if (s) s->SetFlag();
+}
+
+// IDA 0x433AF0 stale Ped::ClearCarDoorTarget; BN: GameObject::ClearFireFlag.
+// mov ecx,[ecx+0x80]; jmp SpriteS1::ClearFlag.
+// Port: GameObject.SpriteS1_ +0x80. No RE call sites.
+void GameObject::ClearFireFlag(){
+    SpriteS1* s = *(SpriteS1**)((char*)this + 0x80);
+    if (s) s->ClearFlag();
+}
+
+// IDA 0x491EE0: return *(int*)this >> 14.
+// BN: GameObject::WorldToGridX; mov eax,[ecx]; sar eax,0xe; retn.
+// Port: GameObject head at +0. No RE call sites.
+int GameObject::WorldToGridX(void){
+    return *(int*)this >> 14;
+}
+
 // IDA 0x491EF0 / BN: dword [ecx] += 0x4000; BN void. Port head at +0. No RE call sites.
 void GameObject::TurnRight(){
     *(int*)this += 0x4000;
@@ -223,4 +282,11 @@ void GameObject::SetX(int x){
 void GameObject::SetParam(int param){
     *(unsigned char*)((char*)this + 0x68) = 0;
     *(int*)((char*)this + 0x6C) = param;
+}
+
+// IDA 0x49BAC0 / BN: thunk `jmp GameObject::ProcessVehicle`; IDA void return
+// preserved (BN pseudo char discarded). Delegates to the already present stub;
+// no layout/signature change and no RE call sites.
+void GameObject::ProcessVehicle_0049BAC0(void){
+    this->ProcessVehicle();
 }
