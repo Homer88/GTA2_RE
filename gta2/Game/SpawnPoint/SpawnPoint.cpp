@@ -1,4 +1,6 @@
 #include "SpawnPoint.h"
+class Player; // Ped.h has a typo (`Palyer`) and relies on callers declaring Player.
+#include "../Ped/Ped.h"
 
 
     // 0x00401B40
@@ -28,8 +30,9 @@ int SpawnPoint::HasActivePeds(void){
     // 0x004038F0
 
 
+// IDA 0x4038F0 / BN/port: pure S169::field_40 getter; no RE call sites.
 int SpawnPoint::GetInUse(void){
-        return 0;
+        return this->field_40;
     }
 
 
@@ -84,8 +87,17 @@ int SpawnPoint::SwapPed(void){
     // 0x00404450
 
 
+// IDA 0x404450 / BN + port S169: walk Ped_Arr9 backwards from Index-1,
+// skipping peds whose GetStance bit is set. No RE call sites.
 int SpawnPoint::GetLastPed(void){
-        return 0;
+        int i = (int)this->Index - 1;
+        if (i < 0 || i >= 9)
+            return 0;
+        while (this->Ped_Arr9[i] && this->Ped_Arr9[i]->GetStance()) {
+            if (--i < 0)
+                return 0;
+        }
+        return (int)this->Ped_Arr9[i];
     }
 
 

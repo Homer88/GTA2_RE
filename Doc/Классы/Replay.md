@@ -1,41 +1,50 @@
 # Replay
 
 - **Место**: `gta2/Engine/Replay/`
-- **Файлы**: `.cpp` 178 строк, `.h` 60 строк
-- **Методов**: 23
-- **Полностью реализовано**: 0
+- **Файлы**: `.cpp` 224 строк, `.h` 68 строк
+- **Раскладка**: IDA/BN/port подтверждают `Flag (+4)`, `Anry_48 (+8)`, `field_38 (+0x38)`, `field_7533C (+0x7533C)` и `field_75344 (+0x75344)`. Полный скелет не добавлялся; живых call-site в RE нет.
+- **Методов**: 27 (включая четыре IDA-сигнатурные перегрузки: `GetButton(int)`, `SetButton(int)`, `ClearButton(int)`, `SetEnabled(unsigned char)`)
+- **Полностью реализовано**: 9
 - **Частично (TODO/незавершено)**: 0
-- **Заглушки**: 22
-- **Объявлено, но не определено**: 1
-- **Реализация в целом: ~0%** (полные + 0.5*частичные)
+- **Заглушки**: 18
+- **Объявлено, но не определено**: 0
+- **Реализация в целом: ~33%** (полные + 0.5*частичные)
+
+## Реализованные IDA/port-backed методы
+
+| метод | строка | адрес из дампа | семантика |
+|---|---|---|---|
+| `IsPlayingBack()` | 33 | 0x0044AA60 | `field_38 (+0x38) == 1 \|\| == 3`; IDA `bool`, legacy `int`-возврат сохранён. |
+| `GetTotalFrames()` | 44 | 0x0044AA80 | `*(int*)(this + 12 * (field_7533C (+0x7533C) + 4))`. |
+| `GetButton(int)` | 59 | 0x0044C050 | `(Flag (+4) & dword at +8+4*Button) != 0`; IDA `bool`, legacy `int`-возврат. |
+| `SetPararam0x4()` | 78 | 0x0045ED00 | `Flag (+4) &= 0xFFF`; IDA `void`, legacy `int`-возврат. |
+| `SetButton(int)` | 93 | 0x0045ED10 | `Flag (+4) \|= dword at +8+4*Button`; IDA `void`. |
+| `ClearButton(int)` | 108 | 0x0045ED30 | `Flag (+4) &= ~dword at +8+4*Button`; возвращает новое значение `Flag`. |
+| `IsPlaybackMode()` | 161 | 0x0045F970 | Тот же предикат, что и `IsPlayingBack`; IDA `bool`, legacy `int`-возврат. |
+| `SetEnabled(unsigned char)` | 216 | 0x004D09B0 | `field_75344 (+0x75344) = enabled`; IDA/BN `void`. |
+| `ClearControlFlag()` | 222 | 0x0045F9F0 | `Flag (+4) &= ~0x200000`; IDA/BN `void`, ранее был объявлен без определения. |
+
+Smoke после пакета: `10/10`.
 
 ## Заглушки (мини-тела / return-заглушки)
 
-| метод | строка | строк кода | адрес из дампа |
+| метод | строка | адрес из дампа | причина |
 |---|---|---|---|
-| `PlaySegment()` | 7 | 3 |  |
-| `StartPlayback()` | 15 | 3 |  |
-| `ProcessReplayData()` | 23 | 3 |  |
-| `IsPlayingBack()` | 31 | 3 |  |
-| `GetTotalFrames()` | 39 | 3 |  |
-| `GetButton()` | 47 | 3 |  |
-| `ClearControls()` | 55 | 3 |  |
-| `SetPararam0x4()` | 63 | 3 |  |
-| `SetButton()` | 71 | 3 |  |
-| `ClearButton()` | 79 | 3 |  |
-| `WriteHeader()` | 87 | 3 |  |
-| `ReadHeader()` | 95 | 3 |  |
-| `GetNextDataAttractAtt()` | 103 | 3 |  |
-| `OpenReplayFile()` | 111 | 3 |  |
-| `DisplayDebug()` | 119 | 3 |  |
-| `IsPlaybackMode()` | 127 | 3 |  |
-| `DisplayStatus()` | 135 | 3 |  |
-| `Reset()` | 143 | 3 |  |
-| `WriteFrame()` | 151 | 3 |  |
-| `SaveReplay()` | 159 | 3 |  |
-| `GetBufferState()` | 167 | 3 |  |
-| `SetEnabled()` | 175 | 3 |  |
-
-## Объявлены в .h, но не определены
-
-- `ClearControlFlag()`
+| `PlaySegment()` | 7 | 0x003F154C | нет proof |
+| `StartPlayback()` | 15 | 0x003F1574 | нет proof |
+| `ProcessReplayData()` | 23 | 0x003F158C | нет proof |
+| `GetButton()` | 53 | 0x0044C050 | legacy no-arg; IDA-сигнатурная перегрузка реализована |
+| `ClearControls()` | 68 | 0x0045AD90 | блок IDA не найден |
+| `SetButton()` | 87 | 0x0045ED10 | legacy no-arg; IDA-сигнатурная перегрузка реализована |
+| `ClearButton()` | 102 | 0x0045ED30 | legacy no-arg; IDA-сигнатурная перегрузка реализована |
+| `WriteHeader()` | 119 | 0x0045EEC0 | файловые зависимости |
+| `ReadHeader()` | 127 | 0x0045F270 | файловые зависимости |
+| `GetNextDataAttractAtt()` | 135 | 0x0045F600 | нет proof |
+| `OpenReplayFile()` | 143 | 0x0045F640 | файловые зависимости |
+| `DisplayDebug()` | 151 | 0x0045F900 | нет proof |
+| `DisplayStatus()` | 170 | 0x0045F990 | нет proof |
+| `Reset()` | 178 | 0x0045FA00 | требует `FindFirstFile_F580()` |
+| `WriteFrame()` | 186 | 0x0045FA50 | файловые зависимости |
+| `SaveReplay()` | 194 | 0x0045FB10 | файловые зависимости |
+| `GetBufferState()` | 202 | 0x0045FD10 | нет proof |
+| `SetEnabled()` | 210 | 0x004D09B0 | legacy no-arg; IDA-сигнатурная перегрузка реализована |

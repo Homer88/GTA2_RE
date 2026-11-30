@@ -9,6 +9,17 @@ class FileMgr {
 public:
 	bool Status;
 
+	// IDA/BN/port: FileMgr skeleton. The four IDA getters read +0x10/+0x14/+0x1C/+0x20;
+	// port/gta2_clean.h has the same int slots at those offsets (plus field_18).
+	// RE has no live call sites for these getters; fields are added only for parity.
+	unsigned char _pad1[0xF] = {};
+	int field_10 = 0;
+	int field_14 = 0;
+	int field_18 = 0;
+	int field_1C = 0;
+	int field_20 = 0;
+	unsigned char _pad24[4] = {};
+
 	FileMgr();
 	~FileMgr();
 	FILE* FileOpen(char* filename, char * mode);
@@ -35,7 +46,14 @@ public:
 	static const char* GetPath();
 	// 0x004D68DE IDA/BN FileMgr::LoadFileGxt: _fsopen(lpFileName, Mode, 64).
 	static FILE* LoadFileGxt(const char* lpFileName, const char* mode);
+
+	// 0x004CBA00 / 0x004CBA10 / 0x004CBA20 / 0x004CBA30
+	int Get_field_10();
+	int GetFiled_14();
+	int Get_field_1C();
+	int Get_field_20();
 };
+static_assert(sizeof(FileMgr) == 0x28, "FileMgr layout must match IDA/port");
 
 
 extern FileMgr* gFileMgr;

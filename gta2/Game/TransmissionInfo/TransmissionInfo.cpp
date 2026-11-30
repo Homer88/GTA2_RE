@@ -1,6 +1,13 @@
 #include "TransmissionInfo.h"
 TransmissionInfo* gTransmissionInfo;
 
+// IDA 0x4B8D60 / BN: ++Arr_element, wrap to 9 when > 0xD, return it.
+short TransmissionInfo::TransmissionInfoShiftUp(void){
+        if (++this->Arr_element > 0xD)
+            this->Arr_element = 9;
+        return this->Arr_element;
+    }
+
     // 0x004B91E0
 
 

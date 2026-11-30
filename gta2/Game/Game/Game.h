@@ -43,7 +43,7 @@ class Game{
     int ValidatePlayerAction(void);
     // 0x003F135C
     int _ShouldPauseGame(void);
-    // 0x00416BC0
+    // 0x00416BC0 IDA/BN: dword [this+0] == 2; port Game.Status unsigned int at +0.
     int GetIsUserPaused(void);
     // 0x004219E0
     Player* GetPlayerSlotByIndex(unsigned char ID);
@@ -110,6 +110,8 @@ class Game{
     int ToggleField30(void);
     // 0x004C7380 void * __thiscall
     void* GetPlayerById(int arg0);
+    // IDA 0x4C7380: PlayerDataArray::GetPlayerById(Player*); ABI-compatible overload.
+    Player* GetPlayerById(Player* pPlayer);
     // 0x004D09C0
     int GetState(void);
 

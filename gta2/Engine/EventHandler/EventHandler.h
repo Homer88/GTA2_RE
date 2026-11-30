@@ -48,7 +48,9 @@ public:
     void ResolvePlayer();
     void IsActive();
     void SetDamageType();
+    // 0x00482A90 IDA/BN/port: void, EventHandler.Car_ (+0x10) = value. Legacy no-arg stub kept.
     void SetSubObject();
+    void SetSubObject(int value);
     void Init();
     void GetGlassPosition();
     void ClearUpdateFlag();

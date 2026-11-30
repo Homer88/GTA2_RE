@@ -26,6 +26,14 @@ int Ped::SetSearchMode(void){
     }
 
 
+// IDA 0x403920: void SetSearchMode(SearchType); BN dword [arg1+0x238] = arg2.
+// port/gta2_clean.h maps +0x238 -> SearchType_, RE field is TypeSearch.
+// Added overload with IDA-compatible signature; legacy RE stub kept. No RE call sites.
+void Ped::SetSearchMode(int type){
+        this->TypeSearch = type;
+    }
+
+
     // 0x00403930
 
 
@@ -41,11 +49,20 @@ int Ped::SetAssignedCarIndex(void){
         return 0;
     }
 
+// IDA 0x403940 / BN: byte [ecx+0x23C] = arg. port/gta2_clean.h maps +0x23C -> CarId.
+// RE field-name impl; legacy int(void) stub kept. No RE call sites.
+void Ped::SetAssignedCarIndex(char index){
+        this->CarId = index;
+    }
+
 
     // 0x00403950
 
 
+// IDA 0x403950 / BN: Flags (+0x21C) |= 4. IDA name PositionX1 is stale.
+// port/gta2_clean.h maps +0x21C -> Flags; RE field-name impl, no RE call sites.
 int Ped::ClearFlags(void){
+        this->Flags |= 4u;
         return 0;
     }
 
@@ -53,7 +70,10 @@ int Ped::ClearFlags(void){
     // 0x00403960
 
 
+// IDA 0x403960 / BN: Flags (+0x21C) &= 0xFB. IDA name PositionX1 is stale.
+// port/gta2_clean.h maps +0x21C -> Flags; RE field-name impl; no RE call sites.
 int Ped::UpdateState(void){
+        this->Flags &= 0xFBu;
         return 0;
     }
 
@@ -148,11 +168,28 @@ int Ped::GetPositionX(void){
     }
 
 
+// IDA 0x403A00: *X = this->Driver; IDA name is stale here.
+// BN: dword [ecx+0x1AC]; port/gta2_clean.h maps +0x1AC -> XCoordinate, RE PositionX.
+// Added overload with confirmed IDA signature; legacy RE stub kept. No RE call sites.
+int Ped::GetPositionX(int* X){
+        *X = (int)this->PositionX;
+        return (int)X;
+    }
+
+
     // 0x00403A10
 
 
 int Ped::GetPositionY(void){
         return 0;
+    }
+
+
+// IDA 0x403A10: *Y = this->LinkedPed; IDA name is stale here.
+// BN: dword [ecx+0x1B0]; port/gta2_clean.h maps +0x1B0 -> PositionY.
+// Added overload with confirmed IDA signature; legacy RE stub kept. No RE call sites.
+void Ped::GetPositionY(int* Y){
+        *Y = (int)this->PositionY;
     }
 
 
@@ -183,8 +220,11 @@ int Ped::SetFlags(void){
     // 0x00403A60
 
 
+// IDA 0x403A60: field_1E8; IDA name is stale here.
+// BN: byte [ecx+0x24C]; port/gta2_clean.h maps +0x24C -> AnimationState.
+// RE field-name impl; no layout/type change and no RE call sites.
 int Ped::GetAnimationState(void){
-        return 0;
+        return (int)(unsigned char)this->AnimationState;
     }
 
 
@@ -196,21 +236,30 @@ int Ped::SetAnimationState(void){
     }
 
 
+// IDA 0x403A70 / BN: byte [arg1+0x24C] = arg2; port -> AnimationState.
+// Added overload with confirmed IDA signature; legacy RE stub kept. No RE call sites.
+void Ped::SetAnimationState(char state){
+        this->AnimationState = (unsigned char)state;
+    }
+
+
     // 0x00403A80
 
 
+// IDA 0x403A80 / BN: dword [ecx+0x258] (IDA field_1F4 is stale).
+// port/gta2_clean.h maps +0x258 -> ActionState; RE field-name impl; no RE call sites.
 int Ped::GetActionParam(){
-
-        return this->StatePed;
+        return this->ActionState;
     }
 
 
     // 0x00403A90
 
 
+// IDA 0x403A90 / BN: dword [ecx+0x25C] (IDA CurrentAction1 is stale).
+// port/gta2_clean.h maps +0x25C -> CurrentAction; RE field-name impl; no RE call sites.
 int Ped::GetCurrentAction(){
-    return this->ActionState1;
-       
+    return this->CurrentAction;
     }
 
 
@@ -219,6 +268,24 @@ int Ped::GetCurrentAction(){
 
 int Ped::EnterCar(void){
         return 0;
+    }
+
+
+// IDA 0x403AA0 / BN: *(Car**)(arg1+0x150) = arg2; port/gta2_clean.h maps +0x150 -> Vehicle.
+// Added overload with confirmed IDA signature; legacy RE stub kept. No RE call sites.
+void Ped::EnterCar(Car* car){
+        this->Vehicle = car;
+    }
+
+
+    // 0x00403AB0
+
+
+// IDA 0x403AB0: return *(Car**)&this->field_EF; IDA name is stale here.
+// BN: dword [ecx+0x150]; port/gta2_clean.h maps +0x150 -> Vehicle.
+// RE field-name impl; new no-call-site getter, no layout/type change.
+Car* Ped::GetVehicle(){
+        return this->Vehicle;
     }
 
 
@@ -233,8 +300,11 @@ void  Ped::SetAsDriver(Ped* driver){
     // 0x00403AD0
 
 
+// IDA 0x403AD0: field_E7; IDA name is stale here.
+// BN: dword [ecx+0x148]; port/gta2_clean.h maps +0x148 -> Driver.
+// RE field-name impl; no layout/type change and no RE call sites.
 int Ped::GetPassenger(void){
-        return 0;
+        return (int)this->Driver;
     }
 
 
@@ -243,6 +313,13 @@ int Ped::GetPassenger(void){
 
 int Ped::SetLinkedPedestrian(void){
         return 0;
+    }
+
+
+// IDA 0x403AE0 / BN: dword [arg1+0x14C] = arg2; port -> LinkedPed.
+// Added overload with confirmed IDA signature; legacy RE stub kept. No RE call sites.
+void Ped::SetLinkedPedestrian(Ped* ped){
+        this->LinkedPed = ped;
     }
 
 
@@ -266,13 +343,22 @@ Car* Ped::GetCurrentCar(void){
     // 0x00403B20
 
 
+// IDA 0x403B20: HIWORD(this->Camer_Z_View); name is stale here.
+// BN: word [ecx+0x21A]; port/gta2_clean.h maps +0x21A -> CarStateTimer.
+// New RE field-name getter; no layout/type change and no RE call sites.
+short Ped::GetCarStateTimer(void){
+        return this->CarStateTimer;
+    }
 
 
     // 0x00403B30
 
 
+// IDA 0x403B30: this->Camer_Z_View; IDA name is stale here.
+// BN: word [ecx+0x218]; port/gta2_clean.h maps +0x218 -> ObjectiveTimer.
+// RE field-name impl uses Objectivetimer; no layout/type change and no RE call sites.
 int Ped::GetActionState(void){
-        return 0;
+        return (short)this->Objectivetimer;
     }
 
 
@@ -284,11 +370,25 @@ int Ped::SetVehicleDamageState(void){
     }
 
 
+// IDA 0x403B40 / BN: byte [arg1+0x225] = arg2; port -> DamageState.
+// Added overload with confirmed IDA signature; legacy RE stub kept.
+void Ped::SetVehicleDamageState(char state){
+        this->DamageState = (char)state;
+    }
+
+
     // 0x00403B50
 
 
 int Ped::SetExitAnimationState(void){
         return 0;
+    }
+
+
+// IDA 0x403B50 / BN: byte [arg1+0x226] = arg2; port -> ExitAnimState.
+// Added overload with confirmed IDA signature; legacy RE stub kept.
+void Ped::SetExitAnimationState(char state){
+        this->ExitAnimState = (unsigned char)state;
     }
 
 
@@ -336,6 +436,16 @@ int Ped::GetStance(void){
 
 int Ped::GetPositionZ(void){
         return 0;
+    }
+
+
+// IDA 0x416B50: *Z = this->Vehicle; IDA name is stale here.
+// BN: dword [ecx+0x1B4]; port/gta2_clean.h maps +0x1B4 -> Camer_Z_View.
+// RE field-name impl uses PositionZ (same semantic slot). Added overload;
+// legacy RE stub kept, no layout/type change and no RE call sites.
+int Ped::GetPositionZ(int* Z){
+        *Z = (int)this->PositionZ;
+        return (int)Z;
     }
 
 
@@ -390,8 +500,10 @@ int Ped::GetIdPlayer(void){
     // 0x00420B70
 
 
+// IDA 0x420B70: field_1D4; BN dword [ecx+0x238].
+// port/gta2_clean.h maps +0x238 -> SearchType_, RE field is TypeSearch. No RE call sites.
 int Ped::GetSearchType(void){
-        return 0;
+        return this->TypeSearch;
     }
 
 
@@ -443,8 +555,11 @@ int Ped::Set_4331D0(void){
     // 0x004331E0
 
 
+// IDA 0x4331E0 / BN: Occupation (+0x240) in [0x17..0x1B] or == 0x25.
+// RE enum names: UNKNOWN_OCUPATION_23..ARMYARMY or UNK_REL_TO_POLICE_4. No RE call sites.
 int Ped::IsCriminal(void){
-        return 0;
+        int occupation = (int)this->Occupation;
+        return (occupation >= UNKNOWN_OCUPATION_23 && (occupation <= ARMYARMY || occupation == UNK_REL_TO_POLICE_4)) ? 1 : 0;
     }
 
 
@@ -483,8 +598,10 @@ int Ped::SetState(void){
     // 0x00433380
 
 
+// IDA 0x433380 / BN: TypeSearch (+0x238)==2 && Occupation (+0x240) != EMPTY(1).
+// RE fields TypeSearch/Occupation and enum EMPTY; no RE call sites.
 int Ped::IsSearchingPlayer(void){
-        return 0;
+        return (this->TypeSearch == 2 && this->Occupation != EMPTY) ? 1 : 0;
     }
 
 
@@ -493,6 +610,14 @@ int Ped::IsSearchingPlayer(void){
 
 int Ped::HasSearchType(void){
         return 0;
+    }
+
+
+// IDA 0x4333A0: bool HasSearchType(SearchType); BN [ecx+0x238] == arg.
+// port/gta2_clean.h maps +0x238 -> SearchType_, RE field is TypeSearch.
+// Added overload with IDA-compatible signature; legacy RE stub kept. No RE call sites.
+bool Ped::HasSearchType(int type){
+        return this->TypeSearch == type;
     }
 
 
@@ -619,12 +744,26 @@ int Ped::SetFlag(void){
         return 0;
     }
 
+// IDA 0x433BB0 / BN: dword [arg1+0x230] = arg2; IDA/port field is Z.
+// Added overload with IDA signature; legacy int(void) stub kept. No RE call sites.
+int Ped::SetFlag(int value){
+        this->Z = value;
+        return value;
+    }
+
 
     // 0x00433BC0
 
 
 int Ped::SetGraphicType(void){
         return 0;
+    }
+
+// IDA 0x433BC0 / BN: dword [arg1+0x22C] = arg2; IDA/port field is Y.
+// Added overload with IDA signature; legacy int(void) stub kept. No RE call sites.
+int Ped::SetGraphicType(int value){
+        this->Y = value;
+        return value;
     }
 
 
@@ -644,11 +783,39 @@ int Ped::SetLinkedPed(void){
     }
 
 
+// IDA 0x433BF0: *(DWORD*)this + 81 = a2; BN/port maps +0x144 -> sPed1, RE PedCurrent.
+// Added overload with confirmed IDA signature; legacy RE stub kept. No RE call sites.
+Ped* Ped::SetLinkedPed(Ped* ped){
+        this->PedCurrent = ped;
+        return ped;
+    }
+
+// IDA 0x433BE0 / BN: dword [ecx+0x144] = 0; port sPed1 -> RE PedCurrent.
+// Pure field clear, no RE call sites.
+void Ped::ClearCarriedPed(void){
+        this->PedCurrent = NULL;
+    }
+
+
     // 0x00433C10
 
 
 int Ped::SetRemap_0(void){
         return 0;
+    }
+
+// IDA sub_433C50 / BN: dword [arg1+0x1C4] = arg2; port/BN field is NextPed.
+// Defined the declared method with an IDA-compatible signature; no RE call sites.
+int Ped::SetActionParam(int value){
+        this->NextPed = (Ped*)value;
+        return value;
+    }
+
+// IDA Ped_SetTargetDir @ 0x433C70 / BN: [arg1+0x1CC] = arg2; port -> GameObject_,
+// which is GameObject1 in RE. Defined declared SetActionParam3 with the IDA signature.
+GameObject* Ped::SetActionParam3(GameObject* target){
+        this->GameObject1 = target;
+        return target;
     }
 
 
@@ -657,6 +824,14 @@ int Ped::SetRemap_0(void){
 
 int Ped::SetActionState(void){
         return 0;
+    }
+
+
+// IDA 0x433C80: this[268] = a2 (word); BN/port maps +0x218 -> ObjectiveTimer.
+// RE field-name impl uses Objectivetimer; overload with IDA signature, legacy stub kept.
+short Ped::SetActionState(short state){
+        this->Objectivetimer = state;
+        return state;
     }
 
 
@@ -731,6 +906,12 @@ int Ped::ProcessCarDamage(void){
 
 
     // 0x00434160
+
+// IDA 0x434160 reads this[512] & 1; BN dword [ecx+0x200] & 1.
+// port ID -> RE IdPlayer. Pure getter, no RE call sites.
+int Ped::GetCarSearchRange(void){
+        return (this->IdPlayer & 1) ? 56 : 51;
+    }
 
 Car*  Ped::GetCar(Car* Vehicle){
     this->isPlayer->GetVehicle(Vehicle);
@@ -821,8 +1002,16 @@ int Ped::GetSprite(void){
     // 0x00434C00
 
 
+// IDA 0x434C00 / BN: PoliceStar (+0x20A) compared against WantedLevelStat thresholds.
+// Pure computation; no RE call sites.
 int Ped::GetCopStars(void){
-        return 0;
+        short stars = this->PoliceStar;
+        if (stars >= LEVEL_WANTED_6) return 6;
+        if (stars >= LEVEL_WANTED_5) return 5;
+        if (stars >= LEVEL_WANTED_4) return 4;
+        if (stars >= LEVEL_WANTED_3) return 3;
+        if (stars >= LEVEL_WANTED_2) return 2;
+        return stars >= LEVEL_WANTED_1 ? 1 : 0;
     }
 
 
@@ -1745,16 +1934,22 @@ int Ped::GetNearestPassenger(void){
     // 0x00450CB0
 
 
+// IDA 0x450CB0: BYTE1(this->PositionZ2); IDA name is stale here.
+// BN: byte [ecx+0x225]; port/gta2_clean.h maps +0x225 -> DamageState.
+// Same confirmed field as GetDamageState(); no RE call sites.
 int Ped::getCarDamageState(void){
-        return 0;
+        return (int)(unsigned char)this->DamageState;
     }
 
 
     // 0x00472FD0
 
 
+// IDA 0x472FD0: LOBYTE(field_1D8) == 99; IDA name is stale here.
+// BN: byte [ecx+0x23C] == 0x63; port/gta2_clean.h maps +0x23C -> CarId.
+// RE field-name impl; no layout/type change and no RE call sites.
 int Ped::IsCarIndexUnassigned(void){
-        return 0;
+        return this->CarId == 0x63 ? 1 : 0;
     }
 
 
@@ -1780,6 +1975,16 @@ void Ped::SetMoneyValue(void){
 
 int Ped::SetZone(void){
         return 0;
+    }
+
+
+    // 0x004A5020
+
+
+// IDA 0x4A5020 returns GameObject2 (stale); BN dword [ecx+0x168], port GameObject_ -> RE GameObject1.
+// Pure getter, no RE call sites.
+int Ped::GetObject(void){
+        return (int)this->GameObject1;
     }
 
 
@@ -1822,6 +2027,14 @@ int Ped::SetCar(void){
     }
 
 
+// IDA 0x4AF860: this[79] = a2; BN/port maps +0x13C -> field_13C, RE f13C.
+// Added overload with confirmed IDA signature; legacy RE stub kept. No RE call sites.
+int Ped::SetCar(int car){
+        if (car != this->f13C) this->f13C = car;
+        return car;
+    }
+
+
     // 0x004AF880
 
 
@@ -1830,9 +2043,27 @@ int Ped::SetCar2(void){
     }
 
 
+// IDA 0x4AF880 (PedSetCar2): same field_13C update; RE f13C.
+// Added overload with confirmed IDA signature; legacy RE stub kept. No RE call sites.
+int Ped::SetCar2(int car){
+        if (car != this->f13C) this->f13C = car;
+        return car;
+    }
+
+
     // 0x004C6750
 
 
 int Ped::ShowMessageToPlayer(void){
         return 0;
+    }
+
+
+    // 0x004C4F20
+
+
+// IDA 0x4C4F20 returns Gang1 (stale); BN byte [arg1+0x200], port ID -> RE IdPlayer.
+// Pure getter, no RE call sites.
+int Ped::GetID(void){
+        return this->IdPlayer;
     }

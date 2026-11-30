@@ -10,7 +10,7 @@ class VehiclePool{
     int IsOwnedByOtherPlayer(int arg0);  // (gm) старый: IsVehicleControlledByPlayer -> IsOwnedByOtherPlayer
     // 0x004BE830 undefined1 __thiscall
     int IsObjectTracked(void);  // (gm) старый: IsVehicleSpawnable -> IsObjectTracked
-    // 0x004BE850 byte __thiscall
+    // 0x004BE850 IDA/BN: dword [ecx+0x18] in [0x11F, 0x125]; port EventHandler +0x18.
     unsigned char IsSpecialObject(void);  // (gm) старый: IsTruckType -> IsSpecialObject
     // 0x004BE870
     int CreateVehicle(void);

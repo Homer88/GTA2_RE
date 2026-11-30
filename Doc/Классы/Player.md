@@ -1,7 +1,7 @@
 # Player
 
 - **Место**: `gta2/Game/Player/`
-- **Файлы**: `Player.cpp` 618 строк, `Player.h` 340 строк
+- **Файлы**: `Player.cpp` 642 строки, `Player.h` 349 строк
 - **Раскладка**: IDA-UDT-скилет `sizeof(Player) == 0x85C`, `static_assert` в `Player.h`; поля переименованы только при подтверждённом IDA-типе/смещении.
 - **Конструкторы**: `Player(int Id)` воспроизводит подтверждённые IDA-записи `0x4A83C0` локально (including `sWeapon[28]`, pointer fields, `Ids/MultiPlayerMode/SelectWeaponIdx`, `S103_2[0..1]`, `S103_5[0..1]`, `Tango1`); внешние subsystem-вызовы не вставлялись. `FW` не трогается: IDA присваивает глобал `unk_66B15C`, значение которого в RE не подтверждено. `Player()` делегирует `Player(0)`. smoke gate после конструктора — `100/100`.
 - **Осталось `bisect-stub`**: 3 (в основном методы с живыми call-site или неподтверждёнными зависимостями).
@@ -51,6 +51,10 @@
 | `GetS103()` | `0x4C7340` | `(Tango*)Player1`. |
 | `GetActivePed()` | `0x4A5150` | `MultiPlayerMode==2||3 ? PassengerTransport : MainPed` (без call-site в RE). |
 | `GetCurrentPed()` | `0x4A5130` | `MultiPlayerMode==2 ? PassengerTransport : MainPed`; единственный live caller — `SelectWeapon`, где `Ped::GetCarPlayers()` пока stub возвращает `0`, поэтому поведение не изменилось; smoke `10/10`. |
+| `MaxTime270()` | `0x4CCAB0` | IDA/BN используют `Player*` / `Player+0x50` хотя имя IDA — `Weapon::MaxTime270`; инкремент `field_50` если `>=0`, cap `270`, возврат `270`. Нет call-site в RE; smoke `10/10`. |
+| `getSecond60()` | `0x4CCAD0` | `min(field_50, 60)`; нет call-site в RE; smoke `10/10`. |
+| `getSecond()` | `0x4CCAE0` | `return field_50`; нет call-site в RE; smoke `10/10`. |
+| `IsTimerActive()` | `0x4CCB00` | `field_50 >= 0`; нет call-site в RE; smoke `10/10`. |
 
 ## Намеренно не тронуто
 
@@ -59,3 +63,4 @@
 - `GetRespect()` — требует доказательств по `Gangs/Gang`.
 - `Money/Lives/MultiPlayer` — остаются `PlayerSlotSlave*`; type flip в `PlayerStats*` без полного proofs/refactor не делается.
 - `AddCar/RemoveCar/RemoveCarFromList/GetCarWeapons` — требуют Car/Ped/CarSystemManager layout proof.
+- `Weapon::GetFireCountdown()` (`0x4CCA90`) — BN `Ped+0x12E`, port `field_12E`, но RE-имя поля не подтверждено; не добавлялся во избежание raw-offset записи.

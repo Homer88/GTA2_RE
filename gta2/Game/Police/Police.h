@@ -2,6 +2,7 @@
 #ifndef __POLICE_H_
 #define __POLICE_H_
 
+class Ped;
 
 class Police{
     public:
@@ -14,6 +15,8 @@ class Police{
     int IsPedWanted(void);
     // 0x004A9610
     int IsWanted(void);
+    // 0x004A9610 IDA: bool __thiscall Police::IsWanted(Police*, Ped*); legacy no-arg stub kept.
+    int IsWanted(Ped* a2);
     // 0x004A9670
     int UpdateCriminalPed(void);
     // 0x004A9A90

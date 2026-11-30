@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "PlayerStats.h"
 #include "../Gangs/Gangs.h"
 #include "../Weapon/Weapon.h"
 #include "../PowerUp/PowerUp.h"
@@ -615,4 +616,28 @@ short* Player::GetForward(short* a2) {
 		return nullptr;
 	*a2 = (short)this->FW;
 	return a2;
+}
+
+// IDA names these Weapon::*, but both IDA (Player*) and BN (Player+0x50) show Player field_50.
+// No live RE call sites for any of the four methods; field type/offset unchanged.
+int Player::MaxTime270() {
+	int v = this->field_50;
+	if (v >= 0)
+		this->field_50 = v + 1;
+	if (this->field_50 > 270)
+		this->field_50 = 270;
+	return 270;
+}
+
+int Player::getSecond60() {
+	int v = this->field_50;
+	return v > 60 ? 60 : v;
+}
+
+int Player::getSecond() {
+	return this->field_50;
+}
+
+bool Player::IsTimerActive() {
+	return this->field_50 >= 0;
 }

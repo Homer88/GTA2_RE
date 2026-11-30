@@ -30,61 +30,88 @@ int SpriteS1::SetSpriteType(void){
         return 0;
     }
 
+// IDA 0x40F7B0 / BN disasm: *(int*)((char*)this + 0x28) = a2.
+// Port cross-check: SpriteS1 head +4, CarTransforms.field_24 +0x24.
+void SpriteS1::SetSpriteType(int a2){
+    *(int*)((char*)this + 0x28) = a2;
+}
+
 
     // 0x0040FE80
 
 
+// IDA 0x40FE80 / BN disasm: sprite_type at +0x30; object types 4, 5, 1.
+// Port cross-check: SpriteS1 head +4, CarTransforms.sprite_type +0x2C.
 int SpriteS1::is_object(void){
-        return 0;
-    }
+    int spriteType = *(int*)((char*)this + 0x30);
+    return spriteType == 4 || spriteType == 5 || spriteType == 1;
+}
 
 
     // 0x0040FEA0
 
 
+// IDA 0x40FEA0 (stale name GetGameObject) / BN: sprite_type (+0x30) == 3
+// ? GameObject (+8) : 0. Port cross-check matches head +4 and field offsets.
 int SpriteS1::Sub_UpdateCars(void){
+    if (*(int*)((char*)this + 0x30) != 3)
         return 0;
-    }
+    return *(int*)((char*)this + 8);
+}
 
 
     // 0x0040FEB0
 
 
+// IDA 0x40FEB0 / BN disasm: sprite_type == 2 ? GameObject (+8) : 0.
 int SpriteS1::GetObject(void){
+    if (*(int*)((char*)this + 0x30) != 2)
         return 0;
-    }
+    return *(int*)((char*)this + 8);
+}
 
 
     // 0x0040FEC0
 
 
+// IDA 0x40FEC0 / BN disasm: is_object() ? GameObject (+8) : 0.
 int SpriteS1::GetEventHandler(void){
+    if (!this->is_object())
         return 0;
-    }
+    return *(int*)((char*)this + 8);
+}
 
 
     // 0x0040FEE0
 
 
+// IDA 0x40FEE0 (CollisionResult::Initialize) / BN disasm:
+// *(int*)this = 3; *(int*)((char*)this + 0x20) = arg0. No RE call sites.
 void SpriteS1::SetTypeAndSprite(int arg0){
-
-    }
+    *(int*)this = 3;
+    *(int*)((char*)this + 0x20) = arg0;
+}
 
 
     // 0x00416B40
 
 
+// IDA 0x416B40 / BN disasm: return *(int*)((char*)this + 0x30).
+// Port cross-check: SpriteS1.FirstElement (+4) + CarTransforms.sprite_type (+0x2C).
+// RE SpriteS1 array layout differs; raw offset used. No RE call sites.
 int SpriteS1::getSpriteType(void){
-        return 0;
-    }
+    return *(int*)((char*)this + 0x30);
+}
 
 
     // 0x0041C1F0
 
 
+// IDA 0x41C1F0 / BN: return (short)word [this+0x24].
+// Port cross-check: SpriteS1 head +4, CarTransforms.Remap +0x20.
 int SpriteS1::GetColorCar(void){
-        return 0;
-    }
+    return *(short*)((char*)this + 0x24);
+}
 
 
     // 0x0041CFF0
@@ -98,9 +125,13 @@ int SpriteS1::FindFirstElement(void){
     // 0x00420700
 
 
+// IDA 0x420700 / BN disasm: *(int*)((char*)this + 0x34) = 2.
+// IDA field ArrayCarTransforms[0].NextElementCarTrans; raw BN offset used.
+// IDA void, RE int return preserved. No RE call sites.
 int SpriteS1::SetTo2(void){
-        return 0;
-    }
+    *(int*)((char*)this + 0x34) = 2;
+    return 0;
+}
 
 
     // 0x004207B0
@@ -305,3 +336,11 @@ int SpriteS1::AllocateChildSprite(void){
 int SpriteS1::UpdateSpawn(void){
         return 0;
     }
+
+// IDA 0x4BA2B0: result = a2; this[7] = a2 (CarTransforms.spriteId at +0x1C).
+// BN disasm: dword [ecx+0x1C] = arg_4; no RE call sites.
+// Port cross-check: SpriteS1 head +4 + CarTransforms.spriteId +0x1C => RE +0x20.
+int SpriteS1::SetAttachedSprite(int a2){
+    *(int*)((char*)this + 0x20) = a2;
+    return a2;
+}

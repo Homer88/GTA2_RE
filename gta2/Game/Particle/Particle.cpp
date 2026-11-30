@@ -1,5 +1,10 @@
 #include "Particle.h"
 
+// IDA 0x48A8F0 / BN/port: return FirstElement != nullptr; no RE call sites.
+int Particle::IsNotEmpty(void){
+        return this->FirstElement != nullptr;
+    }
+
 
     // 0x0048A900
 

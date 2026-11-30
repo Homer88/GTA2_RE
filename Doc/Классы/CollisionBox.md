@@ -1,41 +1,46 @@
 # CollisionBox
 
 - **Место**: `gta2/Game/CollisionBox/`
-- **Файлы**: `.cpp` 186 строк, `.h` 62 строк
+- **Файлы**: `.cpp` 252 строки, `.h` 49 строк
 - **Методов**: 24
-- **Полностью реализовано**: 0
+- **Полностью реализовано**: 1
 - **Частично (TODO/незавершено)**: 0
-- **Заглушки**: 23
+- **Заглушки**: 22
 - **Объявлено, но не определено**: 1
-- **Реализация в целом: ~0%** (полные + 0.5*частичные)
+- **Реализация в целом: ~4%** (полные + 0.5*частичные)
+
+## Реализованные IDA/port-backed методы
+
+| метод | строка | адрес из дампа | семантика |
+|---|---|---|---|
+| `GetS63()` | 88 | 0x00482970 | IDA/BN: `lea eax, [ecx+8]`; port `Object.S63[0]` после `field_0` и `field_4`. Чистая адресация без разыменования и без смены 8-байтового заголовка RE; нет call-site в RE. Smoke `10/10`. |
 
 ## Заглушки (мини-тела / return-заглушки)
 
 | метод | строка | строк кода | адрес из дампа |
 |---|---|---|---|
-| `GetOwnerID()` | 7 | 3 |  |
-| `IsSpecialType()` | 15 | 3 |  |
-| `IsUsable()` | 23 | 3 |  |
-| `GetFlag()` | 31 | 3 |  |
-| `SyncCarPosition()` | 39 | 3 |  |
-| `HandleExplosion()` | 47 | 3 |  |
-| `AddToCheckpoints()` | 55 | 3 |  |
-| `RemoveFromCheckpoints()` | 63 | 3 |  |
-| `RequestRemoval()` | 71 | 3 |  |
-| `GetS63()` | 79 | 3 |  |
-| `SpriteS1SetLinks()` | 87 | 3 |  |
-| `UpdateCarDoor()` | 95 | 3 |  |
-| `Deactivate()` | 103 | 3 |  |
-| `SetActive()` | 111 | 3 |  |
-| `GetTileStyle()` | 119 | 3 |  |
-| `FreeCollisionBox()` | 127 | 3 |  |
-| `AttemptEnterCar()` | 135 | 3 |  |
-| `Cleanup()` | 143 | 3 |  |
-| `CreateEvent()` | 151 | 3 |  |
-| `UpdateAnimTimer()` | 159 | 3 |  |
-| `UpdateAnimation()` | 167 | 3 |  |
-| `UpdateByType()` | 175 | 3 |  |
-| `UpdateObject()` | 183 | 3 |  |
+| `GetOwnerID()` | 12 | 3 |  |
+| `IsSpecialType()` | 20 | 3 |  |
+| `IsUsable()` | 29 | 3 |  |
+| `GetFlag()` | 37 | 3 |  |
+| `SyncCarPosition()` | 45 | 3 |  |
+| `HandleExplosion()` | 53 | 3 |  |
+| `AddToCheckpoints()` | 61 | 3 |  |
+| `RemoveFromCheckpoints()` | 69 | 3 |  |
+| `RequestRemoval()` | 77 | 3 |  |
+| `SpriteS1SetLinks()` | 96 | 3 |  |
+| `UpdateCarDoor()` | 104 | 3 |  |
+| `Deactivate()` | 112 | 3 |  |
+| `SetActive()` | 120 | 3 |  |
+| `GetTileStyle()` | 128 | 3 |  |
+| `FreeCollisionBox()` | 136 | 3 |  |
+| `AttemptEnterCar()` | 144 | 3 |  |
+| `Cleanup()` | 152 | 3 |  |
+| `CreateEvent()` | 160 | 3 |  |
+| `UpdateAnimTimer()` | 168 | 3 |  |
+| `UpdateAnimation()` | 176 | 3 |  |
+| `UpdateByType()` | 184 | 3 |  |
+| `UpdateObject()` | 192 | 3 |  |
 
 ## Объявлены в .h, но не определены
 

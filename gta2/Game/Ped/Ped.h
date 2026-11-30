@@ -167,10 +167,14 @@ class Ped{
     int FindNearestPlayer(void);
     // 0x00403920
     int SetSearchMode(void);
+    // 0x00403920 IDA/BN/port: SearchType_ (+0x238) -> TypeSearch. Added overload; stub kept.
+    void SetSearchMode(int type);
     // 0x00403930
     int SetAIController(void);
     // 0x00403940
     int SetAssignedCarIndex(void);
+    // 0x00403940 IDA/BN/port: field_1D8 (+0x23C) -> CarId. Added overload; stub kept.
+    void SetAssignedCarIndex(char index);
     // 0x00403950
     int ClearFlags(void);
     // 0x00403960
@@ -198,42 +202,60 @@ class Ped{
     int GetSub_4039F0(void);
     // 0x00403A00
     int GetPositionX(void);
+    // 0x00403A00 IDA stale Driver / port XCoordinate (+0x1AC) -> PositionX. Overload; stub kept.
+    int GetPositionX(int* X);
     // 0x00403A10
     int GetPositionY(void);
+    // 0x00403A10 IDA stale LinkedPed / port PositionY (+0x1B0). Overload; stub kept.
+    void GetPositionY(int* Y);
     // 0x00403A20
     int ResetSpecialParam(void);
     // 0x00403A30
     int ResetToDefaults(void);
     // 0x00403A50
     int SetFlags(void);
-    // 0x00403A60
+    // 0x00403A60 IDA/BN/port: field_1E8 (+0x24C) -> AnimationState. RE field-name impl.
     int GetAnimationState(void);
     // 0x00403A70
     int SetAnimationState(void);
+    // 0x00403A70 IDA/BN/port: AnimationState (+0x24C) = char. Added overload; legacy stub kept.
+    void SetAnimationState(char state);
     // 0x00403A80
     int GetActionParam();
     // 0x00403A90
     int GetCurrentAction(void);
     // 0x00403AA0
     int EnterCar(void);
+    // 0x00403AA0 IDA/BN/port: Vehicle (+0x150) = Car. Added overload; legacy stub kept.
+    void EnterCar(Car* car);
+    // 0x00403AB0 IDA/BN/port: field_EF (+0x150) -> Vehicle. RE field-name impl.
+    Car* GetVehicle();
     // 0x00403AC0
     void SetAsDriver(Ped* driver);
-    // 0x00403AD0
+    // 0x00403AD0 IDA/BN/port: field_E7 (+0x148) -> Driver. RE field-name impl.
     int GetPassenger(void);
     // 0x00403AE0
     int SetLinkedPedestrian(void);
+    // 0x00403AE0 IDA/BN/port: LinkedPed (+0x14C) = Ped*. Added overload; legacy stub kept.
+    void SetLinkedPedestrian(Ped* ped);
     // 0x00403B00
     void  SetVehicle(Car* Vehicle);
     // 0x00403B10 IDA/BN: return VehiclePed. RE field-name impl.
     Car* GetCurrentCar(void);
     // 0x00403B20
     Car* GetCar(Car* Vehicle);
-    // 0x00403B30
+    // 0x00403B20 IDA/BN/port: HIWORD(Camer_Z_View) (+0x21A) -> CarStateTimer. RE field-name impl.
+    short GetCarStateTimer(void);
+    // 0x00403B30 IDA/BN/port: Camer_Z_View (+0x218) -> Objectivetimer. RE field-name impl.
     int GetActionState(void);
     // 0x00403B40
     int SetVehicleDamageState(void);
+    // 0x00403B40 IDA/BN/port: DamageState (+0x225) = char. Added overload; legacy stub kept.
+    void SetVehicleDamageState(char state);
     // 0x00403B50
     int SetExitAnimationState(void);
+    // 0x00403B50 IDA/BN/port: ExitAnimState (+0x226) = char. Added overload; legacy stub kept.
+    void SetExitAnimationState(char state);
     // 0x00403B60
     int GetDeadPed(void);
     // 0x00403B70 IDA/BN/port: GameObject2 (+0x168) -> GameObject1. RE field-name impl.
@@ -244,6 +266,8 @@ class Ped{
     int GetStance(void);
     // 0x00416B50
     int GetPositionZ(void);
+    // 0x00416B50 IDA/BN/port: Camer_Z_View (+0x1B4) -> PositionZ. Added overload; legacy stub kept.
+    int GetPositionZ(int* Z);
     // 0x00416B60
     int GetCarPlayers(void);
     // 0x00416B80
@@ -256,7 +280,7 @@ class Ped{
     int GetMissionThreadId(void);
     // 0x00420B60
     int GetIdPlayer(void);
-    // 0x00420B70
+    // 0x00420B70 IDA/BN/port: SearchType_ (+0x238) -> TypeSearch. RE field-name impl.
     int GetSearchType(void);
     // 0x00420B80
     void  SetPoliceNoStar();
@@ -266,7 +290,7 @@ class Ped{
     int GetOccupationPolice(void);
     // 0x004331D0
     int Set_4331D0(void);
-    // 0x004331E0
+    // 0x004331E0 IDA/BN: Occupation (+0x240) range check. RE enum-name impl.
     int IsCriminal(void);
     // 0x00433220
     int RemoveGameObject(void);
@@ -280,6 +304,8 @@ class Ped{
     int IsSearchingPlayer(void);
     // 0x004333A0
     int HasSearchType(void);
+    // 0x004333A0 IDA/BN/port: SearchType_ (+0x238) -> TypeSearch. Added overload; stub kept.
+    bool HasSearchType(int type);
     // 0x004333C0
     int SetOccupationAGENT(void);
     // 0x00433430
@@ -310,16 +336,26 @@ class Ped{
     int GetRemap(void);
     // 0x00433BB0
     int SetFlag(void);
+    // 0x00433BB0 IDA/BN: Z (+0x230). Added overload; legacy stub kept.
+    int SetFlag(int value);
     // 0x00433BC0
     int SetGraphicType(void);
+    // 0x00433BC0 IDA/BN: Y (+0x22C). Added overload; legacy stub kept.
+    int SetGraphicType(int value);
     // 0x00433BD0
     int IncrementCounter(void);
+    // 0x00433BE0 IDA/BN/port: sPed1 (+0x144) -> PedCurrent. Pure field clear.
+    void ClearCarriedPed(void);
     // 0x00433BF0
     int SetLinkedPed(void);
+    // 0x00433BF0 IDA/BN/port: sPed1 (+0x144) -> PedCurrent. Added overload; legacy stub kept.
+    Ped* SetLinkedPed(Ped* ped);
     // 0x00433C10
     int SetRemap_0(void);
     // 0x00433C80
     int SetActionState(void);
+    // 0x00433C80 IDA/BN/port: ObjectiveTimer (+0x218) -> Objectivetimer. Added overload.
+    short SetActionState(short state);
     // 0x00433C90
     bool  GetOccupationIsElvis(void);
     // 0x00433CB0
@@ -336,7 +372,7 @@ class Ped{
     int UpdateIdleTimer(void);
     // 0x00433EB0
     int ProcessCarDamage(void);
-    // 0x00434160
+    // 0x00434160 IDA this[512] & 1 / BN dword [ecx+0x200]; port ID -> RE IdPlayer.
     int GetCarSearchRange(void);
     // 0x00434180
     int UpdateRecovery(void);
@@ -358,7 +394,7 @@ class Ped{
     int StartExitAnim(void);
     // 0x00434B80
     int GetSprite(void);
-    // 0x00434C00
+    // 0x00434C00 IDA/BN: PoliceStar thresholds -> wanted stars. RE field-name impl.
     int GetCopStars(void);
     // 0x00434C40
     unsigned short SetPoliceStarLevel(unsigned short CopLevel);
@@ -578,7 +614,7 @@ class Ped{
     int GetNearestPassenger(void);
     // 0x00450CB0
     int getCarDamageState(void);
-    // 0x00472FD0
+    // 0x00472FD0 IDA/BN/port: field_1D8 (+0x23C) -> CarId == 99. RE field-name impl.
     int IsCarIndexUnassigned(void);
     // 0x00476840
     int SetupTrace(void);
@@ -586,6 +622,8 @@ class Ped{
     void SetMoneyValue(void);
     // 0x00493000
     int SetZone(void);
+    // 0x004A5020 IDA GameObject2 (stale) / BN dword [ecx+0x168]; port GameObject_ -> RE GameObject1.
+    int GetObject(void);
     // 0x004A5040 IDA/BN: return PositionZ1 != 1. RE field-name impl.
     bool IsTargetCarDoor(void);
     // 0x004A5050
@@ -594,10 +632,16 @@ class Ped{
     void SetStatusFlag(void);
     // 0x004AF860
     int SetCar(void);
+    // 0x004AF860 IDA/BN/port: field_13C -> f13C. Added overload; legacy stub kept.
+    int SetCar(int car);
     // 0x004AF880
     int SetCar2(void);
+    // 0x004AF880 IDA/BN/port: field_13C -> f13C. Added overload; legacy stub kept.
+    int SetCar2(int car);
     // 0x004C6750
     int ShowMessageToPlayer(void);
+    // 0x004C4F20 IDA Gang1 (stale) / BN byte [arg1+0x200]; port ID -> RE IdPlayer.
+    int GetID(void);
 
 
 // ==== импорт имён из gm ====
@@ -612,10 +656,14 @@ class Ped{
     void ClearTarget();
     // 0x00433C50: Ped::SetActionParam
     void SetActionParam();
+    // IDA sub_433C50 / BN: NextPed (+0x1C4). Definition with IDA-compatible signature.
+    int SetActionParam(int value);
     // 0x00433C60: Ped::SetActionParam2
     void SetActionParam2();
     // 0x00433C70: Ped::SetActionParam3
     void SetActionParam3();
+    // IDA Ped_SetTargetDir 0x433C70 / BN: GameObject1 (+0x1CC). Added overload.
+    GameObject* SetActionParam3(GameObject* target);
     // 0x00433D00: Ped::FindCarToEnter
     void FindCarToEnter();
     // 0x004340D0: Ped::GetCarYaw

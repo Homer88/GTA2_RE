@@ -14,9 +14,12 @@ int PedStats::EncodedFloatToRegularFloat(void){
     // 0x0045B040
 
 
+// IDA 0x45B040 / BN disasm + port EntityManager.field_2EFC (+0x2EFC).
+// IDA void; legacy int return preserved. No RE call sites.
 int PedStats::ClearGroundList(void){
-        return 0;
-    }
+    *(int*)((char*)this + 0x2EFC) = 0;
+    return 0;
+}
 
 
     // 0x0046B440

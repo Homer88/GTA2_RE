@@ -6,6 +6,8 @@
 #include "Network.h"
 #include <cstring>
 
+extern bool gNetworkGame;
+
 // 0x00482090 IDA/BN Network::GetTypeGame: return MapGm::GetEndGameFlag(&gMapGm).
 char Network::GetTypeGame() {
     return gMapGm ? gMapGm->GetEndGameFlag() : 0;
@@ -176,8 +178,9 @@ int Network::RemovePlayerByName(void){
     // 0x00409C40
 
 
+// IDA 0x409C40 / BN/port: return Index; no RE call sites.
 int Network::GetIndex(void){
-        return 0;
+        return this->Index;
     }
 
 
@@ -504,25 +507,31 @@ int Network::ProcessNetwork(void){
     // 0x00434B10
 
 
+// IDA 0x434B10 / BN disasm: return byte [gNetworkGame].
+// gNetworkGame is defined in main.cpp; IDA char return preserved as int.
 int Network::MaxFrameRate(void){
-        return 0;
-    }
+    return gNetworkGame ? 1 : 0;
+}
 
 
     // 0x00434B20
 
 
+// IDA 0x434B20 / BN disasm: MapGm::GetEndGameFlag(&gMapGm) == 3.
+// Port TAG_GAME == 3; RE method name kept. No RE call sites.
 int Network::IsTimeLimitGame(void){
-        return 0;
-    }
+    return gMapGm && gMapGm->GetEndGameFlag() == 3;
+}
 
 
     // 0x00461DA0
 
 
+// IDA 0x461DA0 / BN disasm: return dword [ecx+0x758].
+// Port cross-check: Network.ARR[2] (ARR at +0x754); no RE call sites.
 int Network::GetPlayerCount(void){
-        return 0;
-    }
+    return *(int*)((char*)this + 0x758);
+}
 
 
     // 0x00461DD0

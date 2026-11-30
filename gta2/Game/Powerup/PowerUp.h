@@ -27,7 +27,13 @@ typedef enum PowerUP { /* Повер Апы */
 class PowerUp {
     public:
 
-    // 0x00447370
+    // IDA/BN/port: confirmed prefix only; full PowerUp array is not modeled.
+    // field_0 (+0) is the list head pointer, node next link is field_8 (+8).
+    int field_0 = 0;
+    int field_4 = 0;
+    int field_8 = 0;
+
+    // 0x00447370 IDA/BN/port: pop list head, return old head.
     int GetNext(void);
 
 

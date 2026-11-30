@@ -24,19 +24,50 @@ unsigned char CarDoor::UpdateAnimation(int param_1){
         return 0;
     }
 
+// IDA 0x41F680 / BN: pure door-state transition; no RE call sites.
+int CarDoor::UpdateAnimation(){
+        int result = this->doorState - 1;
+        switch (this->doorState) {
+            case 1:
+            case 2:
+                this->field_C = 50;
+                break;
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+                this->AnimationFrame[1] = 4;
+                this->doorState = 2;
+                break;
+            default:
+                break;
+        }
+        return result;
+    }
+
 
     // 0x0041F6C0
 
 
+// IDA 0x41F6C0 / BN: returns old doorState, sets 5 when ajar (1 or 2).
 int CarDoor::DoorSetAjar(void){
-        return 0;
+        int old = this->doorState;
+        if (old > 0 && old <= 2) this->doorState = 5;
+        return old;
     }
 
 
     // 0x00421310
 
 
+// IDA 0x421310 / BN/port: full pure reset of CarDoor fields.
 int CarDoor::S7(void){
+        this->PedInDoor = nullptr;
+        this->AnimationFrame[2] = 0;
+        this->AnimationFrame[0] = 0;
+        this->AnimationFrame[1] = 3;
+        this->doorState = 0;
+        this->field_C = 0;
         return 0;
     }
 
@@ -44,16 +75,18 @@ int CarDoor::S7(void){
     // 0x00421340
 
 
+// IDA 0x421340 / BN: doorState = 0.
 void CarDoor::Reset(void){
-
+        this->doorState = 0;
     }
 
 
     // 0x00421360
 
 
+// IDA 0x421360 / BN: return doorState != 0 && doorState != 6.
 int CarDoor::IsDoorClosed(void){
-        return 0;
+        return (this->doorState != 0 && this->doorState != 6) ? 1 : 0;
     }
 
 
@@ -62,6 +95,12 @@ int CarDoor::IsDoorClosed(void){
 
 int CarDoor::SetPedInDoor(void){
         return 0;
+    }
+
+// IDA 0x421380 / BN/port: PedInDoor = pPed; return pPed.
+Ped* CarDoor::SetPedInDoor(Ped* pPed){
+        this->PedInDoor = pPed;
+        return pPed;
     }
 
 

@@ -11,6 +11,18 @@ static char g_fileMgrPath[260] = {};
 FileMgr::FileMgr() { Status = false; }
 FileMgr::~FileMgr() {}
 
+// IDA 0x4CBA00 / BN/port: return field_10 (+0x10). No RE call sites.
+int FileMgr::Get_field_10() { return this->field_10; }
+
+// IDA 0x4CBA10 / BN/port: return field_14 (+0x14). No RE call sites.
+int FileMgr::GetFiled_14() { return this->field_14; }
+
+// IDA 0x4CBA20 / BN/port: return field_1C (+0x1C). No RE call sites.
+int FileMgr::Get_field_1C() { return this->field_1C; }
+
+// IDA 0x4CBA30 / BN/port: return field_20 (+0x20). No RE call sites.
+int FileMgr::Get_field_20() { return this->field_20; }
+
 int FileMgr::SetFilePath(char* filename) { (void)filename; return 0; }
 void FileMgr::LoadFronSprites() {}
 

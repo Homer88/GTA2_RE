@@ -6,7 +6,7 @@
 class TimeCycle{
     public:
 
-    // 0x00474E80
+    // 0x00474E80 IDA/BN/port: first free TrafficManager slot (50 * 0xC).
     int FindFreeSlot(void);
     // 0x00474EA0
     int CreateCar(void);

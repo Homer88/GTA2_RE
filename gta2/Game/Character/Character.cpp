@@ -122,3 +122,9 @@ int Character::IsPedRelatedByGangOrOccupation(void){
         return 0;
     }
 void Character::Process(void){}
+
+// IDA 0x420C30 / BN: pure function, return ped <= 0xC (bool promoted to int).
+// No port field/call sites; legacy no-arg stub kept.
+int Character::CharIsValidPedIndex(unsigned int ped){
+    return ped <= 0xC;
+}

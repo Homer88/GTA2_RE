@@ -19,6 +19,11 @@ private:
   //  IDirectPlay4* pDirectPlay;   // field_5E0
    // IDirectPlayLobby* pLobby;        // field_5DC (или выходной параметр)
     public:
+    // IDA/BN/port skeleton: Network::Index is at +0x5D0, struct size 0x105C.
+    // RE has no live Network instances/call sites; fields are getter-only parity.
+    unsigned char _pad0[0x5D0] = {};
+    int Index = 0;
+    unsigned char _pad1[0xA88] = {};
 
     // 0x00408A90
     int AddPlayerToList(void);
@@ -134,11 +139,11 @@ private:
     int ReceivePlayerData(void);
     // 0x0040C380
     int ProcessNetwork(void);
-    // 0x00434B10
+    // 0x00434B10 IDA/BN: return byte gNetworkGame; int-return preserved.
     int MaxFrameRate(void);
-    // 0x00434B20
+    // 0x00434B20 IDA/BN: MapGm::GetEndGameFlag(&gMapGm) == 3 (port TAG_GAME); int-return preserved.
     int IsTimeLimitGame(void);
-    // 0x00461DA0
+    // 0x00461DA0 IDA/BN/port: dword [this+0x758] (Network.ARR[2]).
     int GetPlayerCount(void);
     // 0x00461DD0
     int SetCarSlotUsed(void);
@@ -149,5 +154,6 @@ private:
     // 0x00408A70 IDA/BN Network::ComparePlayerId: memcmp(a1, a2, 16) == 0.
     static bool ComparePlayerId(const void* a1, const void* a2);
 };
+static_assert(sizeof(Network) == 0x105C, "Network layout must match IDA/port");
 
 #endif // !__NETWORK_H_

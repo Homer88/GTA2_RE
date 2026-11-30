@@ -16,8 +16,10 @@ class Camera{
     int FreeCamera(void);
     // 0x00476760
     int PopViewport(void);
-    // 0x00476780
+    // 0x00476780 legacy no-arg stub kept; IDA-signature overload below.
     int ChainViewport(void);
+    // 0x00476780 IDA/BN/port: chain Viewport into Camera.FirstElement (+0).
+    int ChainViewport(void* pViewport);
 
 
 // ==== импорт имён из gm ====

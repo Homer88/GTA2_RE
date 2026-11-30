@@ -123,3 +123,7 @@
 ## Объявлены в .h, но не определены
 
 - `HandleMenu()`
+
+## Отклонённые кандидаты (pure-getter audit)
+
+- `Process()` (`0x45A320`): эвристика simple-returns подсказывала `return FrontendState`, но фактический IDA-блок — большой обработчик с `timeGetTime()`, `UpdateVideoFrame()`, `ProcessInput()`, `InitializeState()` и циклами по `Keys`. Это не чистый геттер; реализация потребовала бы подтверждённого графа вызовов. Не реализовано.

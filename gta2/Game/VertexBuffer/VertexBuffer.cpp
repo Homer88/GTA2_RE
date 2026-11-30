@@ -33,6 +33,18 @@ int VertexBuffer::VertexBufferReleasePassenger(void){
     }
 
 
+// IDA 0x49C740 / BN disasm:
+// if (pPassenger == dword [this+0]) { byte [this+0x2FD0] = 1; byte [this+0x2FD1] = 0; }
+// Port S95/Passenger1 and field_2FD0/field_2FD1; no RE call sites.
+int VertexBuffer::VertexBufferReleasePassenger(void* pPassenger){
+    if (pPassenger == *(void**)this) {
+        *(char*)((char*)this + 0x2FD0) = 1;
+        *(char*)((char*)this + 0x2FD1) = 0;
+    }
+    return 0;
+}
+
+
     // 0x0049C760
 
 
@@ -55,6 +67,15 @@ int VertexBuffer::AddPassenger(void){
 bool VertexBuffer::IsNodeTarget(int param_1,int param_2){
         return 0;
     }
+
+
+// IDA 0x49CB40 (S95::GetFlame) / BN disasm:
+// return *(void**)dword [this+0x3C] == pPassenger.
+// Port cross-check: S95.Passenger_ at +0x3C; Passenger.Passenger_ at +0.
+bool VertexBuffer::IsNodeTarget(void* pPassenger){
+    void* passenger = *(void**)((char*)this + 0x3C);
+    return passenger && *(void**)passenger == pPassenger;
+}
 
 
     // 0x0049CF10

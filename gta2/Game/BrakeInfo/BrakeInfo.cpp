@@ -12,9 +12,11 @@ void BrakeInfo::Clear(void) {  // (gm) старый: Destroy -> Clear
     // 0x004B8FD0
 
 
+// IDA 0x4B8FD0 / BN disasm (mov eax, [ecx+4]) + port S124.Game_ (+4).
+// No RE call sites; raw confirmed offset avoids resizing the live object.
 int BrakeInfo::GetS125(void){
-        return 0;
-    }
+    return *(int*)((char*)this + 4);
+}
 
 
     // 0x004B8FE0

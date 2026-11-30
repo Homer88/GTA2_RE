@@ -4,9 +4,11 @@
     // 0x0041DC30
 
 
+// IDA 0x41DC30 (PlayerStats::GetValue) / BN disasm: return dword [this+0].
+// Port cross-check: PlayerStats.MoneyValue at +0. No RE call sites.
 int SaveSlotAnimatedValue::GetHealth(void){
-        return 0;
-    }
+    return *(int*)this;
+}
 
 
     // 0x0044B1D0
@@ -28,9 +30,11 @@ int SaveSlotAnimatedValue::Animate(void){
     // 0x0045B0A0
 
 
+// IDA 0x45B0A0 / BN disasm: return byte [this+0x198].
+// Port cross-check: PlayerStats.accurcy at +0x198; char return preserved as int.
 int SaveSlotAnimatedValue::GetAccurcy(void){
-        return 0;
-    }
+    return *(char*)((char*)this + 0x198);
+}
 
 
     // 0x004B7490
@@ -44,9 +48,10 @@ int SaveSlotAnimatedValue::InitPlayer(void){
     // 0x004B74D0
 
 
+// IDA 0x4B74D0 / BN disasm: return ecx (this). Pointer preserved as int.
 int SaveSlotAnimatedValue::ValueGet(void){
-        return 0;
-    }
+    return (int)this;
+}
 
 
     // 0x004B85B0

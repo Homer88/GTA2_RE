@@ -10,25 +10,27 @@ class SpriteS1{
         SpriteS1();
     // 0x00401AD0
     int SetToNewVal(void);
-    // 0x0040F7B0
+    // 0x0040F7B0 legacy no-arg stub kept; IDA-signature overload below.
     int SetSpriteType(void);
-    // 0x0040FE80
+    // 0x0040F7B0 IDA/BN/port: void SetSpriteType(int a2); writes dword [this+0x28].
+    void SetSpriteType(int a2);
+    // 0x0040FE80 IDA/BN/port: dword [this+0x30] is 4, 5 or 1.
     int is_object(void);
-    // 0x0040FEA0
+    // 0x0040FEA0 IDA name GetGameObject; BN/port: [this+0x30] == 3 ? [this+8] : 0.
     int Sub_UpdateCars(void);
-    // 0x0040FEB0
+    // 0x0040FEB0 IDA/BN/port: if dword [this+0x30] == 2, return dword [this+8].
     int GetObject(void);
-    // 0x0040FEC0
+    // 0x0040FEC0 IDA/BN/port: if is_object(), return dword [this+8].
     int GetEventHandler(void);
-    // 0x0040FEE0 void __thiscall
+    // 0x0040FEE0 IDA name CollisionResult::Initialize; writes [this]=3, [this+0x20]=arg0.
     void SetTypeAndSprite(int arg0);
-    // 0x00416B40
+    // 0x00416B40 IDA/BN/port: return dword [this+0x30] (SpriteS1 head +4, CarTransforms.sprite_type +0x2C).
     int getSpriteType(void);
-    // 0x0041C1F0
+    // 0x0041C1F0 IDA/BN/port: short at [this+0x24] (ArrayCarTransforms[0].Remap).
     int GetColorCar(void);
     // 0x0041CFF0
     int FindFirstElement(void);
-    // 0x00420700
+    // 0x00420700 IDA/BN: dword [this+0x34] = 2 (ArrayCarTransforms[0].NextElementCarTrans).
     int SetTo2(void);
     // 0x004207B0
     int SetPositionFromString(void);
@@ -98,8 +100,10 @@ class SpriteS1{
     void GetDamageType();
     // 0x004BA210: SpriteS1::GetSpriteFlags
     void GetSpriteFlags();
-    // 0x004BA2B0: SpriteS1::SetAttachedSprite
+    // 0x004BA2B0 IDA/BN: int SetAttachedSprite(int a2); dword [ecx+0x1C] = a2.
+    // Port: SpriteS1 head +4, CarTransforms.spriteId +0x1C => RE +0x20. Legacy no-arg kept.
     void SetAttachedSprite();
+    int SetAttachedSprite(int a2);
     // 0x004BA390: SpriteS1::IsChildOfObject
     void IsChildOfObject();
     // 0x004BA4D0: SpriteS1::ProjectWorldToScreen

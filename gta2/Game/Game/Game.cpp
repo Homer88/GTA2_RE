@@ -415,11 +415,10 @@ int Game::_ShouldPauseGame(void){
 
 
 int Game::GetIsUserPaused(void){
-	// IDA 0x416BC0: return this->Status == GAME_PAUSED.
-	// BN disassembly: cmp dword [ecx], 2 / sete al -> GAME_PAUSED == 2.
-	// RE models Status as bool, which truncates 2 to 1, so the body is kept
-	// conservative until that field's type is confirmed; no live RE callers.
-	return 0;
+	// IDA 0x416BC0 / BN disasm: cmp dword [ecx], 2 / sete al.
+	// Port cross-check: Game.Status is unsigned int at +0 and GAME_PAUSED == 2.
+	// RE keeps the bool placeholder; no live RE call sites, int return preserved.
+	return *(unsigned int*)this == 2 ? 1 : 0;
 }
 
 
@@ -427,9 +426,9 @@ int Game::GetIsUserPaused(void){
 
 
 Player* Game::GetPlayerSlotByIndex(unsigned char ID){
-        // IDA 0x4219E0 - guarded; original returns aArrayPlayer[ID]
-        if (ID == 0) return this->PlayerMain;
-        return 0;
+        // IDA 0x4219E0 / BN dword [ecx + arg_4*4 + 4]; port Game::ArrayPlayer[6].
+        // No live RE call sites; direct RE field-name access.
+        return this->ArrayPlayer[ID];
     }
 
 
@@ -845,6 +844,13 @@ int Game::ToggleField30(void){
 
 void* Game::GetPlayerById(int arg0){
         return 0;
+    }
+
+// IDA 0x4C7380 / BN: Game::PlayerDataArray::GetPlayerById -> ArrayPlayer[Player::GetId(pPlayer)].
+// port Game::ArrayPlayer[6], RE ArrayPlayer; legacy int(void*) stub kept for compatibility.
+Player* Game::GetPlayerById(Player* pPlayer){
+        if (!pPlayer) return nullptr;
+        return this->ArrayPlayer[pPlayer->GetId()];
     }
 
 

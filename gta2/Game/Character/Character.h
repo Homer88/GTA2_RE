@@ -8,6 +8,8 @@ class Character{
         bool Bunt;
     // 0x00420C30
     int CharIsValidPedIndex(void);
+    // 0x00420C30 IDA/BN: pure compare ped <= 0xC; legacy no-arg stub kept.
+    int CharIsValidPedIndex(unsigned int ped);
     // 0x00420C40
     int CarSystemManagerUnderCarLimit(void);
     // 0x0043AE10

@@ -2,19 +2,31 @@
 #ifndef __CARENGINES_H_
 #define __CARENGINES_H_
 
+class Car;
+struct PoliceInfo;
+struct CarPhysicsManager;
 
+// IDA/port layout: EngineState[256] (+0x000), PoliceInfo* (+0x400),
+// Arr_256_1[256] (+0x404), CarPhysicsManager* (+0x804).
 class CarEngines{
     public:
-        bool Status;
+        int EngineState[256] = {};
+        PoliceInfo* PoliceInfo_ = nullptr;
+        int Arr_256_1[256] = {};
+        CarPhysicsManager* CarPhysicsManager_ = nullptr;
+
 		CarEngines();
 		~CarEngines();
 		int GetEngineValue(int CarType);
-    // 0x004327E0
-    int GetEngineValue(void);
-    // 0x00432800
-    int State(void);
-    // 0x00432810
+    // 0x004327E0 IDA/port: return Arr_256_1[Index] as Car*.
+    Car* GetEngineValue(unsigned char Index);
+    // 0x00432800 IDA/port: return EngineState[index].
+    int State(unsigned char index);
+    // 0x00432810 IDA/port: clear both 256-entry arrays; returns 256.
     int ResetEngineArrays(void);
+    // Legacy no-arg overloads are kept unchanged.
+    int GetEngineValue(void);
+    int State(void);
     // 0x00432CD0
     int InitCarPhysics(void);
     // 0x00432D10
@@ -38,7 +50,7 @@ class CarEngines{
     // 0x004B7500: CarEngines::GetSpeedWithGear
     void GetSpeedWithGear();
 };
-
+static_assert(sizeof(CarEngines) == 0x808, "CarEngines layout must match IDA/port");
 
 extern char gFileGCI[256];
 extern CarEngines* gCarEngines;

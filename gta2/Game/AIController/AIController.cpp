@@ -49,19 +49,26 @@ int AIController::ExecuteAction(void){
     }
 
 
-    // 0x00433360
+    // 0x00433360 (legacy no-arg overload)
 
 
 int AIController::SetIndexPed(void){
         return 0;
     }
 
+// IDA 0x433360 / BN/port: write S169::field_36 and S169::Index.
+void AIController::SetIndexPed(char ListSize){
+        this->field_36 = ListSize;
+        this->Index = static_cast<unsigned char>(ListSize);
+    }
+
 
     // 0x00433370
 
 
+// IDA 0x433370 / BN/port: return pPed. RE keeps int return type (same EAX bits).
 int AIController::IsGroupInVehicle(void){
-        return 0;
+        return reinterpret_cast<int>(this->pPed);
     }
 
 

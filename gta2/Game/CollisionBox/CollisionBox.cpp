@@ -82,9 +82,12 @@ int CollisionBox::RequestRemoval(void){
     // 0x00482970
 
 
+// IDA 0x482970 / BN disasm: lea eax, [ecx+0x8] (pure pointer arithmetic).
+// Port cross-check: Object.field_0 +0, Object.field_4 +4, Object.S63[0] +8.
+// RE keeps only the 8-byte head; no dereference, no layout change, no call sites.
 int CollisionBox::GetS63(void){
-        return 0;
-    }
+    return (int)((char*)this + 8);
+}
 
 
     // 0x00482980

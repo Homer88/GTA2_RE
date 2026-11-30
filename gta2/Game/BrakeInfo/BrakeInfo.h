@@ -8,7 +8,7 @@ class BrakeInfo{
 
     // 0x004B8FB0 void __thiscall
     void Clear(void);  // (gm) старый: Destroy -> Clear
-    // 0x004B8FD0
+    // 0x004B8FD0 IDA/BN/port: S124.Game_ (+4) pointer; legacy int return preserved.
     int GetS125(void);
     // 0x004B8FE0
     int Allocate(void);

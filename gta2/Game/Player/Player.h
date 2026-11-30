@@ -333,6 +333,15 @@ public:
     // 0x00434900 IDA/BN Player::GetAuxCamera: returns the CameraOrPhysics2 field slot for MultiPlayerMode 2/3, else CameraOrPhysics1.
     // RE keeps the existing pointer field types; implementation is intentionally still a stub until a live caller is audited.
     CameraOrPhysics* GetAuxCamera();
+    // IDA names below are stale Weapon::*; IDA signature and BN both use Player* / Player+0x50.
+    // 0x004CCAB0 IDA/BN: increment Player::field_50 if >=0, cap at 270, return 270.
+    int MaxTime270();
+    // 0x004CCAD0 IDA/BN: return min(Player::field_50, 60).
+    int getSecond60();
+    // 0x004CCAE0 IDA/BN: return Player::field_50.
+    int getSecond();
+    // 0x004CCB00 IDA/BN: return Player::field_50 >= 0.
+    bool IsTimerActive();
 };
 static_assert(sizeof(Player) == 0x85C, "Player size must be 0x85C");
 extern Player* gPlayer;

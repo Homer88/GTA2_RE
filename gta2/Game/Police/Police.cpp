@@ -32,6 +32,17 @@ int Police::IsWanted(void){
         return 0;
     }
 
+// IDA 0x4A9610 / BN + port S113: four slots at +0x464 with stride 0x7C;
+// Ped_ at slot +0, wanted flag at slot +0x78. No RE call sites.
+int Police::IsWanted(Ped* a2){
+        for (int i = 0; i < 4; ++i) {
+            unsigned char* slot = (unsigned char*)this + 0x464 + (i * 0x7C);
+            if (*(int*)slot == (int)a2)
+                return *(slot + 0x78) != 0;
+        }
+        return 0;
+    }
+
 
     // 0x004A9670
 

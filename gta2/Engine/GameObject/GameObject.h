@@ -12,16 +12,26 @@ class GameObject{
     int LinkTo(void);
     // 0x004338E0
     int SetPed(void);
+    // 0x004338E0 IDA/BN: Ped* -> Ped_ (+0x7C). Legacy no-arg stub kept.
+    void SetPed(int ped);
     // 0x00433910
     int set_ped_state_1(void);
+    // 0x00433910 IDA/BN: dword [this+8] = state (port field_8). Legacy no-arg stub kept.
+    void set_ped_state_1(int state);
     // 0x00433920
     int SetSpeed(void);
     // 0x00433A40
     int GetRotation(void);
+    // 0x00433A40 IDA: __int16* __thiscall GameObject::GetRotation(GameObject*, __int16*); legacy no-arg stub kept.
+    int GetRotation(short* rotation);
     // 0x00433A50
     int SetAnimationFrame(void);
+    // 0x00433A50 IDA: void __thiscall GameObject::SetAnimationFrame(GameObject*, int); legacy no-arg stub kept.
+    void SetAnimationFrame(int frame);
     // 0x00433A80
     int GetDoorState(void);
+    // 0x00433A90 IDA: char __thiscall GameObject::ReadDoorByte(GameObject*).
+    char ReadDoorByte(void);
     // 0x00433AC0
     int RefreshSprite(void);
     // 0x00491E40
@@ -43,6 +53,17 @@ class GameObject{
     // 0x0049B0D0
     int ProcessVehicle(void);
 
+    // 0x004338D0 IDA GameObject::GetSpriteS1 / BN: dword [this+0x80] (port SpriteS1_).
+    int GetSpriteS1();
+    // 0x00433A20 IDA/BN: dword [this+0x7C] (port Ped_); legacy name GetPed.
+    int GetPed();
+    // 0x00433900 IDA/BN: Car* -> GetVehicle (+0x84).
+    void SetCar(int car);
+    // 0x00433A30 IDA/BN: Rotation (+0x40) = short.
+    void SetRotation(short rotation);
+    // 0x00433A60 IDA/BN: field_10 (+0x10) = int.
+    void SetX(int x);
+
 
 // ==== импорт имён из gm ====
     // 33 функций
@@ -50,6 +71,8 @@ class GameObject{
     void GetSprite();
     // 0x00433A70: GameObject::SetParam
     void SetParam();
+    // 0x00433A70 IDA/BN: byte [this+0x68] = 0; dword [this+0x6C] = param.
+    void SetParam(int param);
     // 0x00433AA0: GameObject::IsActive
     void IsActive();
     // 0x00433AB0: GameObject::SetActive
@@ -65,8 +88,10 @@ class GameObject{
     // 0x00491EE0: GameObject::WorldToGridX
     void WorldToGridX();
     // 0x00491EF0: GameObject::TurnRight
+    // IDA/BN: dword [this] += 0x4000 (port head at +0); BN void, no RE call sites.
     void TurnRight();
     // 0x00491F00: GameObject::TurnLeft
+    // IDA/BN: dword [this] -= 0x4000 (port head at +0); BN void, no RE call sites.
     void TurnLeft();
     // 0x00491F80: GameObject::IsTurnAllowed
     void IsTurnAllowed();
@@ -74,6 +99,8 @@ class GameObject{
     void UpdateHitch();
     // 0x00492170: GameObject::GetId
     void GetId();
+    // 0x00492170 IDA/BN: dword [this+8] -> *out; return out (port field_8).
+    int GetId(int* out);
     // 0x00492190: GameObject::IsPathClear
     void IsPathClear();
     // 0x00492400: GameObject::StartMoving

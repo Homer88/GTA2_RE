@@ -50,3 +50,9 @@ int SpriteS3::SpriteS3Init(void){
 int SpriteS3::SpriteS3Get(void){
         return 0;
     }
+
+// IDA 0x4C2EF0 / BN: return dword [ecx + (*index)*0x14].
+// Port cross-check: SpriteS3.S39_Arr48 at +0, sizeof(S39)=0x14, field_0 at +0.
+int SpriteS3::SpriteS3Get(unsigned short* index){
+    return *(int*)((char*)this + ((int)(*index) * 0x14));
+}

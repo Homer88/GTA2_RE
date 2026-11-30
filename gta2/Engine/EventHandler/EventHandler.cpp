@@ -8,8 +8,10 @@ EventHandler* gEventHandler = nullptr;
     // 0x004210B0
 
 
+// IDA 0x4210B0 / BN: pEventHandler[1].field_14 == 3. RE EventHandler is 0x2C,
+// so pEventHandler[1].field_14 resolves to the same +0x40 read. No RE call sites.
 int EventHandler::IsUncollidable(void){
-        return 0;
+        return this->pEventHandler[1].field_14 == 3;
     }
 
 
@@ -67,8 +69,14 @@ int EventHandler::SetOwnerID(void){
     // 0x00482BE0
 
 
+// IDA 0x482BE0: SpriteS1::SetSpriteType(this->SpriteS1,
+// (int)this->pEventHandler[1].NextElement); BN: [ecx+8] then [eax+0x2C].
+// Port: pEventHandler +8, NextElement +0, EventHandler stride 0x2C => +0x34.
+// IDA leaves eax uninitialised; legacy int return kept as 0. No RE call sites.
 int EventHandler::UpdateSpriteFrame(void){
-        return 0;
+    if (this->SpriteS1)
+        this->SpriteS1->SetSpriteType(*(int*)((char*)this + 0x34));
+    return 0;
     }
 
 
@@ -142,4 +150,11 @@ int EventHandler::AddToCheckpoints() {
     // TODO: port exact field dispatch once EventHandler/S202 layout is confirmed.
     (void)this;
     return 0;
+}
+
+// IDA 0x482A90: this[4] = a2. BN: dword [ecx+0x10] = arg2 (void return).
+// Port cross-check: EventHandler.Car_ is at +0x10 (sizeof 0x2C). No RE call sites.
+// IDA's `result = a2` is discarded to preserve the legacy void signature.
+void EventHandler::SetSubObject(int value){
+    this->Car = (void*)value;
 }

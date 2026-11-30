@@ -6,8 +6,10 @@
 class SpriteSx{
     public:
 
-    // 0x004BF7B0 void __thiscall
+    // 0x004BF7B0 legacy no-arg declaration kept.
     void BuildCumulativeTable(void);
+    // 0x004BF7B0 IDA/BN: int BuildCumulativeTable(int count); u16 table in-place.
+    int BuildCumulativeTable(int count);
     static void InitSprites(class SpriteMain*);
 };
 

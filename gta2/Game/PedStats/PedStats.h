@@ -8,7 +8,7 @@ class PedStats{
         PedStats();
     // 0x00401B10
     int EncodedFloatToRegularFloat(void);
-    // 0x0045B040
+    // 0x0045B040 IDA/BN/port: void ClearGroundList(void); field_2EFC (+0x2EFC) = 0.
     int ClearGroundList(void);
     // 0x0046B440
     int IsTileBlockedPedStats(void);

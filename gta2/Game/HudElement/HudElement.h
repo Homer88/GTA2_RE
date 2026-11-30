@@ -30,5 +30,12 @@ class HudElement{
     void Draw();
     // 0x00476B00: HudElement::SetColor
     void SetColor();
+    // 0x00476B00 IDA/BN/port: dword [this+0x10] = color; return color.
+    int SetColor(int color);
+
+    // 0x00476AA0 IDA/BN: byte [this+0x29] = 1 (port HudElement.field_29).
+    void SetActive();
+    // 0x00476AB0 IDA/BN: byte [this+0x29] = 0 (port HudElement.field_29).
+    void SetInactive();
 };
 #endif // !__HUDELEMENT_H_

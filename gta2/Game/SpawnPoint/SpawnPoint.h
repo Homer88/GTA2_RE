@@ -3,8 +3,22 @@
 #define __SPAWNPOINT_H_
 
 
+class Ped;
+
+// IDA/BN/port: SpawnPoint methods operate on S169. Full confirmed skeleton:
+// Ped1 +0, Ped_Arr9[9] +4, Index +0x34, pPed +0x3C, field_40 +0x40 (size 0x44).
 class SpawnPoint{
     public:
+    unsigned char _pad0[4] = {};
+    class Ped* Ped_Arr9[9] = {};
+    unsigned char _pad28[4] = {};
+    class Ped* Ped_ = nullptr;
+    int field_30 = 0;
+    unsigned char Index = 0;
+    unsigned char _pad35[3] = {};
+    int field_38 = 0;
+    class Ped* pPed = nullptr;
+    int field_40 = 0;
 
     // 0x00401B40
     int SubtractSprite(void);
@@ -59,4 +73,6 @@ class SpawnPoint{
     // (gm) старый: Player::IsTileOneWay -> SpawnPoint::IsSlotFree
     int IsSlotFree(int arg0, int arg1);
 };
+static_assert(sizeof(SpawnPoint) == 0x44, "SpawnPoint/S169 layout must match IDA/port");
+
 #endif // !__SPAWNPOINT_H_

@@ -4,9 +4,16 @@
     // 0x00474E80
 
 
+// IDA 0x474E80 / BN disasm + port S32 (12 bytes) and TrafficManager.FirstElement.
+// Slot stride 0xC, limit 50; IDA pointer return preserved as int. No RE call sites.
 int TimeCycle::FindFreeSlot(void){
-        return 0;
+    char* slot = (char*)this;
+    for (int i = 0; i < 0x32; ++i, slot += 0xC) {
+        if (*(int*)slot == 0)
+            return (int)slot;
     }
+    return 0;
+}
 
 
     // 0x00474EA0

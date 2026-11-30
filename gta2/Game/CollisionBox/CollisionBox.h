@@ -27,6 +27,7 @@ public:
     int AddToCheckpoints(void);
     int RemoveFromCheckpoints(void);
     int RequestRemoval(void);
+    // 0x00482970 IDA/BN/port: return &S63[0] == this + 8 (Object layout).
     int GetS63(void);
     int SpriteS1SetLinks(void);
     int UpdateCarDoor(void);

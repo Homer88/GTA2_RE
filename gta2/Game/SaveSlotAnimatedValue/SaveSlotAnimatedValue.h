@@ -6,17 +6,17 @@
 class SaveSlotAnimatedValue{
     public:
 
-    // 0x0041DC30
+    // 0x0041DC30 IDA PlayerStats::GetValue / BN: dword [this+0] (MoneyValue).
     int GetHealth(void);
     // 0x0044B1D0
     int Lives(void);
     // 0x0044B390
     int Animate(void);
-    // 0x0045B0A0
+    // 0x0045B0A0 IDA/BN: byte [this+0x198] (port accurcy); char return preserved as int.
     int GetAccurcy(void);
     // 0x004B7490
     int InitPlayer(void);
-    // 0x004B74D0
+    // 0x004B74D0 IDA/BN: return this; pointer preserved as int.
     int ValueGet(void);
     // 0x004B85B0
     int LogCarEvent(void);

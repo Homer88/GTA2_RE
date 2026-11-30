@@ -12,32 +12,38 @@ class Turrel{
     int IsOwnedByCurrentPlayer(void);  // (gm) старый: IsCurrentPlayer -> IsOwnedByCurrentPlayer
     // 0x004207D0 bool __thiscall
     bool IsVisible(void);  // (gm) старый: IsWeaponPresent -> IsVisible
-    // 0x004207E0
+    // 0x004207E0 IDA/BN: Arsenal::SetSelect writes dword [this+0] = 0; legacy int return preserved.
     int SetSelect(void);
-    // 0x00420D80 void __fastcall
+    // 0x00420D80 IDA ClearData / BN: dword [this+0] = 0; arg0 unused.
     void TurrelZeroInit(int arg0);  // (gm) старый: ClearData -> TurrelZeroInit
-    // 0x00420D90 void __thiscall
+    // 0x00420D90 IDA ResetTurret / BN: dword [this+0] = 0.
     void ClearValue(void);  // (gm) старый: ResetTurret -> ClearValue
     // 0x00420DA0
     int S8(void);
-    // 0x00420DC0 void __thiscall
+    // 0x00420DC0 IDA SetFlag / BN: dword [this+0] |= 1 << *(int*)arg0 (mask 0x1F).
     void SetCarBit(int arg0);  // (gm) old: SetFlag -> SetCarBit (sets bit by type)
     // 0x00420DE0
     int ClearFlag(void);
-    // 0x00433820
+    // 0x00420DE0 IDA/BN: dword [this+0] &= ~(1 << (*pFlagIndex & 0x1F)).
+    int ClearFlag(int* pFlagIndex);
+    // 0x00433820 IDA: bool GetCarBomb(WeaponType), CAR_BOMB = 0x0F.
+    bool GetCarBomb(int weaponType);
+    // 0x00433820 legacy no-arg overload
     int GetCarBomb(void);
     // 0x0045AB30
     int S72(void);
     // 0x004740F0
     int ClearFlagInReg(void);
-    // 0x00492130 void __fastcall
+    // 0x00492130 IDA GameObject::ClearSpecialFlag / BN: byte [this+0x36E] = 0.
     void ClearStateFlag(int param_1);  // (gm) старый: ClearSpecialFlag -> ClearStateFlag
     // 0x00492140
     int HasRegionAtPos(void);
-    // 0x004B9E50
+    // 0x004B9E50 IDA cSprite::Reset / BN: dword [this+0] = 0; int return preserved.
     int cSpriteReset(void);
     // 0x004BE7C0
     int SpriteContains(void);
+    // 0x004BE7C0 IDA/BN: walk list at +0/+4, compare dword [node] with value.
+    int SpriteContains(int value);
     // 0x004BE7E0
     int UpdateSprites(void);
     // 0x004BE950
@@ -50,7 +56,7 @@ class Turrel{
     int AddSprite(void);
     // 0x004BF180
     int FreeTurrets(void);
-    // 0x004C4F10 void __thiscall
+    // 0x004C4F10 IDA SpriteInfo::SetState / BN: byte [this+0x27] = (char)param_1.
     void SetState(int param_1);  // (gm) старый: SetCarModelId -> SetState
     // 0x004C4F20 undefined4 __fastcall
     int GetState(int param_1);  // (gm) старый: GetCarWeapon -> GetState

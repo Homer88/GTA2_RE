@@ -14,6 +14,8 @@ class SpriteS3{
     int SpriteS3Init(void);
     // 0x004C2EF0
     int SpriteS3Get(void);
+    // 0x004C2EF0 IDA/BN: return S39_Arr48[*index].field_0 (base +0, stride 0x14).
+    int SpriteS3Get(unsigned short* index);
 };
 
 extern SpriteS3* gSpriteS3;

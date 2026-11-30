@@ -1,17 +1,30 @@
 #include "Tango.h"
 
 
-    // 0x00450C10
+// IDA 0x450C10 / BN offsets + port struct Tango:
+// +0xC TargetCar, +8 Select, +4 Tango_, +0x1C Car_, +0x20 Ped_, +0x24 field_24.
+void Tango::TangoReset(void){
+    this->TargetCar = nullptr;
+    this->Select = 0;
+    this->Tango_ = nullptr;
+    this->Car_ = nullptr;
+    this->Ped_ = nullptr;
+    this->field_24 = 0;
+}
 
-
+// 0x00450C10 legacy int wrapper; IDA-compatible logic lives in TangoReset().
 int Tango::Reset(void){
-        return 0;
-    }
+    this->TangoReset();
+    return 0;
+}
 
 
     // 0x0045B430
 
 
+// IDA 0x45B430 / BN: TangoReset(); return this. No RE call sites;
+// pointer return preserved as int.
 int Tango::S130(void){
-        return 0;
-    }
+    this->TangoReset();
+    return (int)this;
+}

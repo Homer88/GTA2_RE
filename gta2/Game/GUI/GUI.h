@@ -16,7 +16,7 @@ class GUI{
 		GUI();
 
 
-    // 0x004C5FD0
+    // 0x004C5FD0 IDA/BN: byte [this+0] = 0; port GUI.Interface / RE Element at +0.
     int SetInteface(void);
 };
 

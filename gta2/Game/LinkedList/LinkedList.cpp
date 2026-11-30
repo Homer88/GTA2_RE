@@ -47,3 +47,10 @@ int LinkedList::SaveSlotAnimatedValueCheckAllCarsBonus(void){
 int LinkedList::SaveSlotAnimatedValueUpdatePedProfile(void){
         return 0;
     }
+
+// IDA 0x433130 (S85::LinkNode) / BN: dword [node+4] = dword [this]; dword [this] = node.
+// Port cross-check: S85.field0 at +0, node.NextElement at +4. No RE call sites.
+void LinkedList::PushFront(void* node){
+    *(void**)((char*)node + 4) = *(void**)this;
+    *(void**)this = node;
+}

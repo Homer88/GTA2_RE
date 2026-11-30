@@ -11,7 +11,7 @@ class GangInfo{
         GangInfo* NextGangInfo;
         GangInfo();
         void Init();
-    // 0x004BA020
+    // 0x004BA020 IDA/BN/port: SpriteS3-like +0x2C = 0; parity-only in RE.
     int Reset(void);
 
 

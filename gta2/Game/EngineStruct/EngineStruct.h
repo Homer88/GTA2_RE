@@ -6,7 +6,13 @@
 class EngineStruct{
     public:
 
-    // 0x004210C0
+    // IDA/BN/port: confirmed prefix only; ElementNext is at +0.
+    // RE has no live EngineStruct instances/call sites; additive only.
+    EngineStruct* ElementNext = nullptr;
+
+    // 0x004210C0 IDA/BN/port: void EngineStructInit(void); ElementNext = 0.
+    void EngineStructInit(void);
+    // 0x004210C0 legacy int wrapper; delegates to confirmed EngineStructInit.
     int Init(void);
 };
 

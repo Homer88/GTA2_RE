@@ -22,7 +22,8 @@ class LinkedList{
 
 // ==== импорт имён из gm ====
     // 1 функций
-    // 0x00433130: LinkedList::PushFront
+    // 0x00433130 IDA/BN/port S85::LinkNode: node.next(+4)=head(+0), head=node.
     void PushFront();
+    void PushFront(void* node);
 };
 #endif // !__LINKEDLIST_H_
