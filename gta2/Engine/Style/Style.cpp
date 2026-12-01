@@ -118,13 +118,21 @@ bool Style::BindIdaViewFromStyleTilesDebug() {
     // GetGlobalPaletteOffset reads field_18 (raw), GetBaseIndex reads field_14 (cumulative).
     std::memcpy(ad->sprbRaw, sta->sprb, 12);
     unsigned short accSprb = 0;
-    for (int i = 0; i < 6; ++i) { unsigned short c = ad->sprbRaw[i]; ad->s15[i] = accSprb; accSprb = (unsigned short)(accSprb + c); }
+    for (int i = 0; i < 6; ++i) { 
+            unsigned short c = ad->sprbRaw[i]; 
+            ad->s15[i] = accSprb; 
+            accSprb = (unsigned short)(accSprb + c); 
+    }
     // PALB: 8 u16 palette counts. IDA Style::read_palb_chunk_REAL stores raw into S15_0002
     // and cumulative bases into field_C.
     if (sta->palb && sta->palbBytes >= 16) std::memcpy(ad->palb, sta->palb, 16);
     std::memcpy(ad->pali, ad->palb, 16);
     unsigned short acc = 0;
-    for (int i = 0; i < 8; ++i) { unsigned short c = ad->pali[i]; ad->pali[i] = acc; acc = (unsigned short)(acc + c); }
+    for (int i = 0; i < 8; ++i) { 
+        unsigned short c = ad->pali[i]; 
+        ad->pali[i] = acc; 
+        acc = (unsigned short)(acc + c); 
+    }
 
     ad->view.field_14 = ad->s15;
     ad->view.field_18 = (int)reinterpret_cast<uintptr_t>(ad->sprbRaw);
