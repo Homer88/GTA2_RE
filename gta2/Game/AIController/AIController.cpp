@@ -10,18 +10,19 @@
 // Ped1[0] byte0=1 byte1=0, Index(+0x34)=0, field_35(+0x35)=0,
 // memset Ped_Arr9(+0x4) 9 dwords. Port S169 layout matches AIController 0x44.
 // Raw writes inside accepted skeleton; no layout change; no RE call sites.
-int AIController::Int(void){
-    char* b = (char*)this;
-    b[0x40] = 0;
-    *(int*)(b + 0x38) = 2;
-    *(int*)(b + 0x30) = 0;
-    b[0x36] = 0;
-    *(int*)(b + 0x2C) = 0;
-    b[0] = 1;
-    b[1] = 0;
-    b[0x34] = 0;
-    b[0x35] = 0;
-    for (int i = 0; i < 9; ++i) *(int*)(b + 0x4 + i * 4) = 0;
+AIController* AIController::Int(void){
+    AIController*  pAIController = this;
+    pAIController->field_40 = 0;
+    pAIController->field_38 = 2;
+    pAIController->field_30 = 0;
+    pAIController->field_36 = 0;
+    pAIController->pPed = 0;
+    pAIController->field_0 = 1;
+    pAIController->field_1 = 0;
+    pAIController->Index = 0;
+    pAIController->field_35 = 0;
+    for (int i = 0; i < 9; ++i) 
+        pAIController ->PedArray[i] = 0;
     return 0;
 }
 
@@ -29,16 +30,16 @@ int AIController::Int(void){
 // IDA 0x4038C0: int __thiscall sub_4038C0(S801 *this) { S169::Int((S169*)this); return v1; }
 // BN: AIController::AIController; mov edx,ecx; call AIController::S169::Int; mov eax,edx; retn.
 // Ctor-equivalent init; returns this as int for ABI compatibility; no RE call sites.
-int AIController::AIControllerCtor(void){
+AIController* AIController::AIControllerCtor(void){
     this->Int();
-    return (int)this;
+    return this;
 }
 
 // IDA 0x4038E0: void __thiscall S169::Initialize(S169 *this) { LOBYTE(this->field_40)=1; }
 // BN: AIController::S169::Initialize; mov byte [ecx+0x40],1; retn.
 // Raw write inside accepted AIController/S169 0x44 skeleton; no RE call sites.
 int AIController::Initialize(void){
-    ((char*)this)[0x40] = 1;
+    this->field_40 = 1;
     return 0;
 }
 
@@ -93,8 +94,8 @@ void AIController::SetIndexPed(char ListSize){
 
 
 // IDA 0x433370 / BN/port: return pPed. RE keeps int return type (same EAX bits).
-int AIController::IsGroupInVehicle(void){
-        return reinterpret_cast<int>(this->pPed);
+Ped* AIController::IsGroupInVehicle(void){
+        return this->pPed;
     }
 
 

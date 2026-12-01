@@ -8,18 +8,28 @@ class Ped;
 // accessors below: Index (+0x34), field_36 (+0x36), pPed (+0x3C).
 class AIController{
     public:
-    unsigned char _pad0[0x34] = {};
-    unsigned char Index = 0;
-    unsigned char _pad35 = 0;
-    unsigned char field_36 = 0;
-    unsigned char _pad37[5] = {};
+        short field_0 = 0;
+        short field_1 = 0;
+        Ped* PedArray[9];
+    unsigned char field_28 =0 ;
+    unsigned char field_29 = 0;
+    unsigned char field_2A = 0;
+    unsigned char field_2B = 0;
     Ped* pPed = nullptr;
-    unsigned char _pad40[4] = {};
+    int field_30;
+    unsigned char Index = 0;
+    unsigned char field_35;
+    unsigned char field_36 = 0;
+    unsigned char field_37;
+    int field_38;
+    Ped* pPed1 = nullptr;
+    short field_40 = 0;
+    short field_42 = 0;
 
     // 0x004035B0
-    int Int(void);
+    AIController* Int(void);
     // 0x004038C0 IDA/BN: AIController ctor calls S169::Int and returns this.
-    int AIControllerCtor(void);
+    AIController* AIControllerCtor(void);
     // 0x004038E0
     int Initialize(void);
     // 0x00404400
@@ -35,7 +45,7 @@ class AIController{
     // 0x00433360 legacy no-arg overload
     int SetIndexPed(void);
     // 0x00433370 IDA returns Ped*; RE int signature kept for ABI compatibility.
-    int IsGroupInVehicle(void);
+    Ped* IsGroupInVehicle(void);
     // 0x004AEE70
     int PolicePlaceRoadblock(void);
     // 0x004C4A30
